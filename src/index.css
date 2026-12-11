@@ -46,17 +46,11 @@ body {
   overflow: hidden;
 }
 
-/* Fest an allen Rändern verankert: iOS-Homescreen-Apps berechnen „100 %“ mit
-   durchscheinender Statusleiste zu kurz, dann bleibt unten ein Streifen frei. */
+/* Fest an allen Rändern verankert. Statusleiste in index.html bewusst nicht
+   durchscheinend: sonst macht iOS das Fenster der Homescreen-App unten zu kurz. */
 #root {
   position: fixed;
   inset: 0;
-}
-/* Homescreen-App auf dem iPhone: iOS meldet die Fensterhöhe um die Statusleiste
-   zu kurz. Dort nehmen wir die echte Bildschirmhöhe (gesetzt in main.tsx). */
-html.standalone #root {
-  bottom: auto;
-  height: var(--app-h, 100%);
 }
 
 body {
