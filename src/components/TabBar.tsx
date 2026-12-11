@@ -11,7 +11,7 @@ const TABS: { id: Tab; label: string; Icon: typeof Dumbbell }[] = [
 
 export function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
   return (
-    <nav className="pb-safe shrink-0 border-t border-line bg-bg/95 px-2 backdrop-blur" aria-label="Navigation">
+    <nav className="pb-tab shrink-0 border-t border-line bg-bg/95 px-2 backdrop-blur" aria-label="Navigation">
       <div className="grid grid-cols-3">
         {TABS.map(({ id, label, Icon }) => {
           const on = id === tab;
@@ -21,7 +21,7 @@ export function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void
               type="button"
               onClick={() => onChange(id)}
               aria-current={on ? 'page' : undefined}
-              className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[12px] font-bold ${on ? 'text-ink' : 'text-mut'}`}
+              className={`relative flex h-[58px] flex-col items-center justify-center gap-1 text-[12px] font-bold ${on ? 'text-ink' : 'text-mut'}`}
             >
               {on && (
                 <motion.span

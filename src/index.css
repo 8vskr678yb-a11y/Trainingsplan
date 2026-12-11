@@ -41,9 +41,16 @@
 }
 
 html,
-body,
-#root {
+body {
   height: 100%;
+  overflow: hidden;
+}
+
+/* Fest an allen Rändern verankert: iOS-Homescreen-Apps berechnen „100 %“ mit
+   durchscheinender Statusleiste zu kurz, dann bleibt unten ein Streifen frei. */
+#root {
+  position: fixed;
+  inset: 0;
 }
 
 body {
@@ -87,6 +94,10 @@ button:focus-visible {
 }
 .pb-safe {
   padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+/* Tab-Leiste: näher an den Home-Balken, wie bei iOS-Apps */
+.pb-tab {
+  padding-bottom: max(6px, calc(env(safe-area-inset-bottom) - 12px));
 }
 
 @media (prefers-reduced-motion: reduce) {
