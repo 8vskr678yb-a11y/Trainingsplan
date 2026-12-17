@@ -139,7 +139,7 @@ Spielbarer Prototyp in [`farout/index.html`](../farout/index.html), eine eigenst
 
 - **Englisch** für ein größeres Publikum. Antworten in anderen Sprachen werden beim Absenden auf den englischen Begriff abgebildet („Möhre“, „zanahoria“, „carotte“ → Carrot). Derzeit läuft das über Alias-Listen (Deutsch, Spanisch, Französisch, Italienisch). Im fertigen Spiel käme ein Wörterbuch (z. B. Wikidata-Labels) oder eine Übersetzungs-API hinzu.
 - **Weltraumreise statt Tauchgang:** Punkte bringen dich weiter von der Erde weg. Erde → Mond → Mars → Jupiter → Saturn → Neptun → Pluto → Oortsche Wolke → Alpha Centauri → Orionnebel → Galaktisches Zentrum → Andromeda → Rand des beobachtbaren Universums (13 Stationen, ungefähre echte Entfernungen).
-- **Grafik:** Animierter Canvas mit 3D-Sternfeld und Warp-Effekt beim Weiterreisen, Nebeln je nach Region, pixelweise beleuchteter Erde mit prozeduralen Kontinenten und Wolken, Saturnringen sowie gezeichneten Galaxien und kosmischem Netz. Respektiert „Bewegung reduzieren“.
+- **Grafik im eigenen Pixel-Art-Stil:** Die Szene wird in niedriger Auflösung (ca. 320×200) gerendert und hart hochskaliert. Planeten sind pixelweise mit begrenzten Farbpaletten, Stufen-Schattierung und Bayer-Dithering gezeichnet, dazu kommen eine Pixel-Rakete mit flackerndem Antrieb, funkelnde Kreuz-Sterne, Warp-Streifen und je nach Region geditherte Nebel. Schrift „Pixelify Sans“, eckige Panels, segmentierte Balken. Respektiert „Bewegung reduzieren“.
 - **Stufen:** Orbit 10 · Planetary 30 · Interstellar 60 · Galactic 85 · Singularity 100.
 - Strenger Abgleich mit „Did you mean …?“, −5 Punkte pro Fehlversuch, Plural-Erkennung („dolphins“ → Dolphin).
 - Teilbare Ergebniskarte, Streak, Flight Log, Übungsflüge, „Missing? Suggest it“.
