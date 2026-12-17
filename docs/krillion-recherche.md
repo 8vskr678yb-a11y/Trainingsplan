@@ -178,3 +178,10 @@ Spielbarer Prototyp in [`farout/index.html`](../farout/index.html), eine eigenst
   - Jupiter mit weißen Ovalen, Bandkanten und Girlanden.
   - Neptun mit hellen Zirruswolken.
   - Das JADES-Deep-Field blendet jetzt rund aus statt mit eckigem Rahmen.
+- **Detail-Pass Galaxien und Nebel:**
+  - Orionnebel neu: organische Wolke mit feinen Filamenten, Staubbändern samt hellen Rändern, türkisfarbener Kernhöhle, M43 und Trapez-Sternen.
+  - Großer Attraktor mit gewelltem, ausgefranstem Staubband und Spiralgalaxien dahinter.
+  - Große Mauer als filamentartiges Netz aus Knoten und Galaxienpunkten.
+  - Andromeda mit zweitem Staubband und Halo.
+  - Hintergrundnebel mit feinerer Wolkenstruktur, Staubschleiern und einer zusätzlichen Helligkeitsstufe.
+  - Fehler behoben: Die Rauschfunktion wurde vertikal abgeschnitten, was senkrechte Streifen und kantige Nebelränder erzeugt hat.
