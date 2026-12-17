@@ -228,7 +228,12 @@ const WAY=[
  {at:500,n:"Orion Nebula",d:"about 1,300 light-years away",k:"orion",r:1},
  {at:570,n:"Galactic Center",d:"about 26,000 light-years away",k:"core",r:2},
  {at:630,n:"Andromeda Galaxy",d:"2.5 million light-years away",k:"andromeda",r:2},
- {at:690,n:"Edge of the observable universe",d:"about 46 billion light-years away",k:"edge",r:2}];
+ {at:700,n:"Virgo Cluster",d:"about 54 million light-years away",k:"virgo",r:2},
+ {at:780,n:"Great Attractor",d:"about 220 million light-years away",k:"attractor",r:2},
+ {at:860,n:"Hercules–Corona Borealis Great Wall",d:"about 10 billion light-years away",k:"wall",r:3},
+ {at:940,n:"The most distant galaxy",d:"about 34 billion light-years away",k:"jades",r:3},
+ {at:1000,n:"Edge of the observable universe",d:"about 46 billion light-years away",k:"edge",r:3}];
+const EDGE=WAY[WAY.length-1].at,beyond=sc=>Math.max(0,sc-EDGE);
 // Look-back facts, index-aligned with WAY. "mb": distance if Earth were a 1 cm marble.
 const FACT=[
  {km:0,size:"12,742 km across",mb:"",f:"Everything and everyone you know lives on this marble."},
@@ -243,6 +248,10 @@ const FACT=[
  {km:1.27e16,size:"about 24 light-years across",mb:"10 million km, 26 times the real distance to the Moon",f:"The light you see from it left around the year 700."},
  {km:2.46e17,size:"Sagittarius A*: 4 million suns in a space smaller than Mercury's orbit",mb:"190 million km, farther than the real Sun",f:"Its light left during the last Ice Age."},
  {km:2.37e19,size:"about 220,000 light-years across, roughly a trillion stars",mb:"18.6 billion km, three times the real distance to Pluto",f:"Its light left before Homo sapiens existed. It is the farthest thing you can see with the naked eye."},
+ {km:5.1e20,size:"1,300 to 2,000 galaxies, about 15 million light-years across",mb:"400 billion km, out to the inner edge of the real Oort Cloud",f:"Its giant galaxy M87 holds the first black hole ever photographed, and it shoots a jet 5,000 light-years long."},
+ {km:2.08e21,size:"the heart of Laniakea, our home supercluster of about 100,000 galaxies",mb:"1.6 trillion km, deep inside the real Oort Cloud",f:"The Milky Way and its neighbours are falling towards it, but it hides behind the dust of our own galaxy."},
+ {km:9.46e22,size:"about 10 billion light-years long, the largest known structure in the universe",mb:"7.8 light-years, about as far as the star Wolf 359",f:"It was found through gamma-ray bursts. It is so big that it is hard to explain in a universe this young."},
+ {km:3.2e23,size:"JADES-GS-z14-0, about 1,600 light-years across, small and extremely bright",mb:"27 light-years, about as far as the star Vega",f:"The James Webb telescope sees it as it was only 290 million years after the Big Bang."},
  {km:4.4e23,size:"the observable universe is about 93 billion light-years across",mb:"36 light-years, farther than the star Vega",f:"This is the afterglow of the Big Bang. Its light travelled 13.8 billion years, and space kept stretching meanwhile."}];
 const ROUNDS=7,SECS=25,PEN=5,START=new Date(2026,11,1);
 const $=id=>document.getElementById(id);
@@ -364,6 +373,26 @@ function deep(kind,R){const key=kind+R;if(cache[key])return cache[key];const r=r
    const fil=Math.exp(-(f2-f1)/.03)*(.55+.6*fs("m",u*4,v*4)),node=Math.exp(-((f1/(.016+w*.022))**2))*(.7+w*.6);
    let I=fil*.8+node*1.05+fs("cl",u*2,v*2)*.14-.04;I*=Math.min(1,(.92-rr)*8);return q(I,RAMP.web,x,y,1.2,2)});
   res.nodes=N}
+ else if(kind==="virgo"){const S=Math.round(R*3.6),G=[];for(let i=0;i<46;i++){const a=r()*6.28,dd=Math.pow(r(),.7)*.85,sp=r()<.35;G.push({x:Math.cos(a)*dd,y:Math.sin(a)*dd*.8,a:(sp?.035:.022)+r()*.03,e:sp?.25+r()*.3:.6+r()*.4,rot:r()*3.14,sp,br:.5+r()*.6})}
+  res=canvasFrom(S,(x,y)=>{const nx=x/S*2-1,ny=y/S*2-1,rr=Math.hypot(nx,ny);if(rr>1)return -1;const u=x/S,v=y/S;
+   let Iw=.2*Math.exp(-rr*2.4)*(.6+.6*fs("cl",u*2,v*2)),Ib=0;const e0=Math.hypot(nx/.15,ny/.12);Iw+=1.35*Math.exp(-e0*e0*1.3);
+   for(const g of G){const dx=nx-g.x,dy=ny-g.y;if(Math.abs(dx)>g.a*3||Math.abs(dy)>g.a*3)continue;const c=Math.cos(g.rot),s2=Math.sin(g.rot),X=(dx*c+dy*s2)/g.a,Y=(-dx*s2+dy*c)/(g.a*g.e),k=Math.exp(-(X*X+Y*Y)*1.6)*g.br;if(g.sp)Ib+=k*(.75+.4*Math.cos(Math.atan2(Y,X)*2+Math.hypot(X,Y)*4));else Iw+=k}
+   const fade=Math.min(1,(1-rr)*8);Iw*=fade;Ib*=fade;if(Iw<.07&&Ib<.07)return -1;return Ib>Iw?q(Ib,RAMP.blue,x,y,1.2):q(Iw,RAMP.warm,x,y,1.2)})}
+ else if(kind==="attractor"){const S=Math.round(R*3.6),ang=-.35,ca=Math.cos(ang),sa=Math.sin(ang),G=[];for(let i=0;i<34;i++){const a=r()*6.28,dd=Math.pow(r(),1.3)*.62;G.push({x:Math.cos(a)*dd,y:Math.sin(a)*dd,a:.022+r()*.03,e:.4+r()*.6,rot:r()*3.14,br:.55+r()*.6})}
+  res=canvasFrom(S,(x,y)=>{const nx=x/S*2-1,ny=y/S*2-1,rr=Math.hypot(nx,ny);if(rr>1)return -1;const u=x/S,v=y/S,fade=Math.min(1,(1-rr)*8);
+   const d=-nx*sa+ny*ca,band=Math.exp(-((d/.13)**2))*fade,lane=1-.8*Math.exp(-((d/.035)**2));
+   const h=((x*73856093^y*19349663)>>>0)%1000/1000;if(h<band*.1)return h<band*.03?hx("#fff4d8"):hx("#ffc890");
+   let Ig=.32*Math.exp(-((rr/.3)**2))*(.6+.6*fs("cl",u*1.5,v*1.5));for(const g of G){const dx=nx-g.x,dy=ny-g.y;if(Math.abs(dx)>g.a*3||Math.abs(dy)>g.a*3)continue;const c=Math.cos(g.rot),s2=Math.sin(g.rot),X=(dx*c+dy*s2)/g.a,Y=(-dx*s2+dy*c)/(g.a*g.e);Ig+=Math.exp(-(X*X+Y*Y)*1.6)*g.br}
+   Ig*=fade*(1-.8*band);const Ib=band*(.22+.3*fs("cl",u*2,v*2))*lane;if(Ig<.07&&Ib<.07)return -1;return Ib>Ig?q(Ib,RAMP.bulge,x,y,1.2):q(Ig,RAMP.web,x,y,1.2)})}
+ else if(kind==="wall"){const S=Math.round(R*3.8),ang=-.3,ca=Math.cos(ang),sa=Math.sin(ang);
+  res=canvasFrom(S,(x,y)=>{const nx=x/S*2-1,ny=y/S*2-1,u=x/S,v=y/S;const a=nx*ca+ny*sa,c=-nx*sa+ny*ca;if(Math.abs(a)>1)return -1;
+   const w=.13+.09*fs("m",u*2,v*2),taper=Math.min(1,(1-Math.abs(a))*4),den=Math.exp(-(((c+.05*Math.sin(a*5))/w)**2))*taper*(.45+.9*fs("cl",u*4,v*4));
+   const h=((x*73856093^y*19349663)>>>0)%1000/1000;if(h<den*.16)return q(.75+.25*h*6,RAMP.web,x,y);const I=den*.5;if(I<.06)return -1;return q(I,RAMP.web,x,y,1.3,2)})}
+ else if(kind==="jades"){const S=Math.round(R*3.4),G=[],cols=[RAMP.warm,RAMP.blue,RAMP.hyd,RAMP.web];for(let i=0;i<80;i++)G.push({x:r()*1.9-.95,y:r()*1.9-.95,a:.012+Math.pow(r(),3)*.06,e:.35+r()*.65,rot:r()*3.14,c:cols[r()*4|0],br:.4+r()*.7});
+  res=canvasFrom(S,(x,y)=>{const nx=x/S*2-1,ny=y/S*2-1,m=Math.max(Math.abs(nx),Math.abs(ny));if(m>1)return -1;let best=0,bc=RAMP.blue;
+   for(const g of G){const dx=nx-g.x,dy=ny-g.y;if(Math.abs(dx)>g.a*3||Math.abs(dy)>g.a*3)continue;const c=Math.cos(g.rot),s2=Math.sin(g.rot),X=(dx*c+dy*s2)/g.a,Y=(-dx*s2+dy*c)/(g.a*g.e),k=Math.exp(-(X*X+Y*Y)*1.4)*g.br;if(k>best){best=k;bc=g.c}}
+   const tgt=Math.exp(-((Math.hypot(nx,ny)/.035)**2));if(tgt>.15)return q(.55+tgt*.45,RAMP.hyd,x,y);
+   const frame=m>.965?1:0;if(frame)return bay(x,y)<.5?hx("#2a2f5a"):-1;if(best<.08)return [10,10,28];return q(best,bc,x,y,1.2)})}
  else if(kind==="oort"){const S=Math.round(R*3.6);res=canvasFrom(S,(x,y)=>{const nx=x/S*2-1,ny=(y/S*2-1)/.92,rr=Math.hypot(nx,ny);if(rr>1)return -1;const u=x/S,v=y/S,cl=fs("m",u*3,v*3)*.6+fs("cl",u*2,v*2)*.4;
    let I=(Math.exp(-(((rr-.86)/.09)**2))*.85+.22*Math.pow(rr,4))*(.45+cl*.9);I*=Math.min(1,(1-rr)*12);if(nx<-.2&&ny<-.1)I*=1.08;
    if(I>.3&&bay(x,y)<.05)return hx("#ffffff");return q(I*.95,RAMP.ice,x,y,1.3,2.5)});
@@ -395,12 +424,17 @@ function drawDeep(k,x,y,R){const s=deep(k,R),h=s.S>>1;b.drawImage(s.o,x-h,y-h);c
  if(k==="orion"){[[0,0,4],[3,1,2],[-3,2,2],[1,-3,2],[-.25*s.S,.18*s.S,1],[.22*s.S,-.2*s.S,1]].forEach(([dx,dy,n],i)=>{const tw=Math.sin(t*2.4+i*1.7)>.2?1:0;sparkle(x+dx,y+dy,n+tw,"#e8f4ff")});spikesPx(x,y,Math.round(R*.55),"#ffe8f0",.7)}
  else if(k==="andromeda"){sparkle(x,y,2+(Math.sin(t*2)>.4?1:0),"#fff2c8");[[.3,-.28],[-.35,.1],[.1,.36]].forEach(([dx,dy],i)=>sparkle(x+dx*s.S,y+dy*s.S,Math.sin(t*1.7+i*2)>0?3:2,STC[i+1]))}
  else if(k==="core"){blackHole(x,y,R*.3);[[-.38,-.2],[.4,.16],[.15,-.33]].forEach(([dx,dy],i)=>sparkle(x+dx*s.S,y+dy*s.S,Math.sin(t*2+i)>0?2:1,"#ffe8c0"))}
+ else if(k==="virgo"){const L=Math.round(s.S*.2);for(let i=2;i<L;i++){const f=1-i/L,X=x+i*.86|0,Y=y-i*.5|0;if(bay(X,Y+(t*10|0))<f*.95)px(X,Y,i%5===0?"#ffffff":"#8fd3ff")}sparkle(x,y,2+(Math.sin(t*2)>0?1:0),"#fff2c8")}
+ else if(k==="attractor"){for(let i=0;i<18;i++){const a=i/18*6.283+Math.sin(i*7)*.3,ph=((t*.18+i*.137)%1),rad=(1-ph)*s.S*.46+s.S*.05,X=x+Math.cos(a)*rad,Y=y+Math.sin(a)*rad;for(let j=0;j<4;j++)px(X+Math.cos(a)*j*1.5,Y+Math.sin(a)*j*1.5,j?"#6a5aa0":"#d8ccff")}sparkle(x,y,2,"#ffd0e4")}
+ else if(k==="wall"){for(let i=0;i<5;i++){const cyc=Math.floor(t*.5+i*.37),ph=(t*.5+i*.37)%1;if(ph>.22)continue;const rr=rng(cyc*31+i),a=(rr()*1.8-.9)*s.S*.45,cc=(rr()-.5)*s.S*.12,X=x+a*Math.cos(-.3)-cc*Math.sin(-.3),Y=y+a*Math.sin(-.3)+cc*Math.cos(-.3);sparkle(X,Y,ph<.08?4:ph<.15?3:1,ph<.1?"#ffffff":"#8fd3ff")}}
+ else if(k==="jades"){const h=s.S>>1,br=Math.round(s.S*.08),pul=Math.sin(t*3)>0?1:0;b.fillStyle="#ffd36b";for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const cx=x+sx*(br+pul),cy=y+sy*(br+pul);for(let i=0;i<4;i++){b.fillRect(cx-sx*i,cy,1,1);b.fillRect(cx,cy-sy*i,1,1)}}
+  [[-.55,-.4],[.5,.45],[.62,-.6]].forEach(([dx,dy],i)=>{const X=x+dx*h|0,Y=y+dy*h|0,L=3+(Math.sin(t*2+i)>0?2:1)+(i===0?3:0);for(let a=0;a<6;a++){const an=a*Math.PI/3+Math.PI/2;for(let j=1;j<=L;j++)if(bay(X+j,Y)<1-j/L*.6)px(X+Math.cos(an)*j,Y+Math.sin(an)*j,"#e8f0ff")}px(X,Y,"#fff")})}
  else if(k==="edge"){s.nodes.forEach((p,i)=>{if(p[2]>.72){const tw=Math.sin(t*2+i)>.3;sparkle(x+p[0]*h,y+p[1]*h,tw?2:1,p[2]>.88?"#ffe0a0":"#ffb0e0")}})}
  else if(k==="oort"){ditherDisc(x,y,Math.round(R*.22),"#ffcc4d",.55);sparkle(x,y,Math.round(R*.16)+(Math.sin(t*3)>0?1:0),"#fff1b8");comet(x+s.S*.3,y-s.S*.22,Math.atan2(-.22,.3),Math.round(R*1.1));comet(x-s.S*.36,y+s.S*.12,Math.atan2(.12,-.36),Math.round(R*.7))}
  else if(k==="alpha"){const A=s.A,B=s.B,br=Math.sin(t*1.3)*.08;spikesPx(x-h+A[0],y-h+A[1],Math.round(s.S*.38*(1+br)),"#fff8d8",.9);spikesPx(x-h+B[0],y-h+B[1],Math.round(s.S*.28*(1-br)),"#ffd8b0",.85);
   const px2=x+s.S*.38|0,py2=y-s.S*.3|0;ditherDisc(px2,py2,Math.round(R*.12),"#ff5d4a",.75);ditherDisc(px2,py2,Math.max(1,Math.round(R*.04)),"#ffb0a0",1);const p=pplanet("mars",Math.max(2,Math.round(R*.06)),t*.1,false);b.drawImage(p.o,px2+Math.round(R*.2)-p.h,py2+Math.round(R*.12)-p.h)}}
 // background: dithered nebula + milky way band, per region
-const NEB=[["#0b0820","#130f33","#1d1749","#2a2163"],["#0c0718","#1d0d33","#33134d","#4d1a63"],["#0d0812","#1f1226","#3a1f2e","#5a3328"]];
+const NEB=[["#0b0820","#130f33","#1d1749","#2a2163"],["#0c0718","#1d0d33","#33134d","#4d1a63"],["#0d0812","#1f1226","#3a1f2e","#5a3328"],["#07061a","#0f0d2a","#1a1640","#2a1f4a"]];
 function makeBg(reg){const o=document.createElement("canvas");o.width=BW;o.height=BH;const g=o.getContext("2d"),id=g.createImageData(BW,BH),d=id.data,P=NEB[reg].map(hx),off=reg*.31,r=rng(17+reg);
  for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){const yb=BH*.55-(x-BW/2)*.38,band=Math.exp(-(((y-yb)/(BH*.24))**2)),n=fs("cl",x/BW*.9+off,y/BH*.8+off*.5),n2=fs("m",x/BW*1.7+off,y/BH*1.4);let I=n*band*1.35+n2*.18-.12+(bay(x,y)-.5)*.16;const k=I>.72?3:I>.55?2:I>.4?1:0;put(d,(y*BW+x)*4,P[k])}
  g.putImageData(id,0,0);for(let i=0;i<BW*BH*.012;i++){const x=r()*BW|0,yb=BH*.55-(x-BW/2)*.38,y=(yb+(r()+r()+r()-1.5)*BH*.25)|0;g.fillStyle=["#4a4280","#6a6290","#3d3570"][r()*3|0];g.fillRect(x,y,1,1)}return o}
@@ -533,7 +567,7 @@ ${done?`<p class="lead">Today you reached <b>${esc(WAY[wpAt(done.score)].n)}</b>
 <p class="note">Answer in any language: “Möhre”, “zanahoria” and “carotte” all count as Carrot. Wrong guesses cost ${PEN} points, near-misses get a “Did you mean …?”.</p>
 <p class="note">Prototype · answer frequencies are estimated sample values, not real player data.</p></details></div>`}
 function topbar(sc){const cur=wpAt(sc),nx=WAY[cur+1];
- return `<div class="topbar"><div class="chip loc"><b>${esc(WAY[cur].n)}</b>${nx?`<span class="nx"> · next: ${esc(nx.n)} in ${nx.at-sc}</span>`:""}</div>
+ return `<div class="topbar"><div class="chip loc"><b>${esc(WAY[cur].n)}</b>${nx?`<span class="nx"> · next: ${esc(nx.n)} in ${nx.at-sc}</span>`:beyond(sc)?`<span class="nx"> · +${beyond(sc)} beyond the horizon</span>`:""}</div>
 <div class="sq" role="img" aria-label="Round ${Math.min(S.i+1,ROUNDS)} of ${ROUNDS}">${Array.from({length:ROUNDS},(_,i)=>{const r=S.res[i];return `<i class="${i===S.i&&!r?"cur":""}" style="${r?`background:${r.tier<0?"#3b2f6b":TIERS[r.tier].c};border-color:transparent`:""}"></i>`}).join("")}</div>
 <div class="chip"><b id="pts">${sc}</b> pts</div></div>`}
 function play(){const q=Q[S.qs[S.i]],pre=S.phase==="pre";
@@ -553,10 +587,10 @@ ${t?`<div class="rhead"><span class="badge ${r.tier===SING?"sing":""}" style="ba
 <div class="bars">${top.map(x=>`<div class="bar ${x.name===r.name?"me":""}"><span>${esc(x.name)}</span><span class="t"><i style="width:${Math.max(2,x.pct/mx*100)}%"></i></span><em>${fmt(x.pct)}%</em></div>`).join("")}</div>
 ${r.tier!==SING?`<p class="rare">The Singularity was <b class="singtxt">${esc(S.sing[S.i])}</b></p>`:""}${pk.length?`<p class="rare">Rare finds: <b>${pk.map(esc).join("</b>, <b>")}</b></p>`:""}</div><div></div>
 <div class="answer"><button class="go wide" id="next">${S.i+1<ROUNDS?"Next question":"See where you ended up"}</button></div></div>`}
-function shareText(){const sc=score();return `Far Out ${S.mode==="daily"?"#"+S.day:"practice"} · ${sc} pts\nReached: ${WAY[wpAt(sc)].n}\n${shareSq(S.res)}`}
+function shareText(){const sc=score();return `Far Out ${S.mode==="daily"?"#"+S.day:"practice"} · ${sc} pts\nReached: ${WAY[wpAt(sc)].n}${beyond(sc)?` (+${beyond(sc)} beyond)`:""}\n${shareSq(S.res)}`}
 function streak(db){let n=0,d=S.day;if(!db.days[d])d--;while(db.days[d]){n++;d--}return n}
 function end(){const sc=score(),db=store.get(),z=wpAt(sc),w=WAY[z];return `<div class="card mini"><small class="kick">${S.mode==="daily"?`Mission #${S.day} · you reached`:"Practice flight · you reached"}</small>
-<h2 class="big">${esc(w.n)}</h2><p class="lead">${w.k==="earth"?"You never left the launch pad.":esc(w.d)+" from Earth"}</p>
+<h2 class="big">${esc(w.n)}</h2><p class="lead">${w.k==="earth"?"You never left the launch pad.":esc(w.d)+" from Earth"}${beyond(sc)?`<br><b class="singtxt">+${beyond(sc)} pts beyond the horizon</b>`:""}</p>
 <div class="score"><b>${sc}</b><span>pts${S.mode==="daily"?` · streak ${streak(db)}`:" · not counted"}</span></div>
 <div class="share">${chips(S.res.map(r=>r.tier))}</div>
 <div class="row">${z>0?`<button class="go" id="lookback">Look back to Earth</button>`:""}<button class="go ${z>0?"alt":""}" id="copy">Copy result</button></div>
@@ -606,8 +640,8 @@ function fly(){const r=S.res[S.i],to=score(),from=to-r.pts,a=wpAt(from),z=wpAt(t
  const step=now=>{if(S.phase!=="flight")return;const k=Math.min(1,(now-t0)/1000/dur),e=1-(1-Math.min(1,k/.7))**3,pt=$("pts");if(pt)pt.textContent=Math.round(from+(to-from)*e);
   if(scene.p<1&&k<1){requestAnimationFrame(step);return}
   done=true;if(pt)pt.textContent=to;
-  const bn=$("banner");if(bn&&jump){bn.className="banner arrive";bn.innerHTML=`<small>Arrived at</small><h2>${esc(WAY[z].n)}</h2><span>${esc(WAY[z].d)} from Earth</span>`}
-  FL={skip(){clearTimeout(FL.h);land()}};FL.h=setTimeout(land,RM?600:jump?1900:700)};
+  const bn=$("banner");if(bn&&!jump&&z===WAY.length-1&&r.pts>0){bn.className="banner arrive";bn.innerHTML=`<small>Beyond the horizon</small><h2>+${beyond(to)}</h2><span>past the edge of the observable universe</span>`}if(bn&&jump){bn.className="banner arrive";bn.innerHTML=`<small>Arrived at</small><h2>${esc(WAY[z].n)}</h2><span>${esc(WAY[z].d)} from Earth</span>`}
+  FL={skip(){clearTimeout(FL.h);land()}};FL.h=setTimeout(land,RM?600:jump||z===WAY.length-1&&r.pts>0?1900:700)};
  requestAnimationFrame(step)}
 function land(){if(S.phase!=="flight")return;FL=null;S.phase="reveal";revealAt=performance.now();render()}
 function submit(){const inp=$("ans"),v=inp.value.trim();if(!v)return;const q=Q[S.qs[S.i]],m=match(q,v);S.last=v;
