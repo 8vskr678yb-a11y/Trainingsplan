@@ -6,35 +6,35 @@
 <title>Far Out</title>
 <meta name="claude:search" content="Far Out is a daily pixel-art trivia game where rare answers score more points. You answer seven open questions with 25 seconds of fuel each, and a little pixel rocket flies further from Earth with every point, past the Moon, Saturn and Alpha Centauri to the Orion Nebula, Andromeda and the edge of the observable universe. Retro 8-bit space look with dithered planets and twinkling stars; similar to Pointless or rarest-answer quiz games, and answers in other languages count too.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#f4efff;--soft:#b3a9dc;--gold:#ffcc4d;--gold2:#c9922e;--panel:rgba(20,15,46,.93);--edge:#3b2f6b;--void:#0b0820}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:var(--void)}
-body{color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
-h1,h2,h3,.go,.badge,.ghost,.count,.gain,.stats b{font-family:"Pixelify Sans",Nunito,sans-serif}
+body{font-synthesis:none;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.go,.badge,.ghost,.count,.gain,.stats b{font-family:"Jersey 15",Nunito,sans-serif;font-weight:400;letter-spacing:.02em}
 h1,h2,h3{line-height:1.08;margin:0;font-weight:600;letter-spacing:.01em}
 button{font:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #sky{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 .app{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
 header{display:flex;align-items:center;gap:12px;padding:12px max(16px,4vw);max-width:1400px;width:100%;margin:0 auto}
-header h1{font-size:28px;display:flex;align-items:center;gap:10px;text-shadow:2px 2px 0 var(--void)}
+header h1{font-size:32px;display:flex;align-items:center;gap:10px;text-shadow:2px 2px 0 var(--void)}
 header h1 svg{width:30px;height:30px;shape-rendering:crispEdges}
 header .day{color:var(--soft);font-weight:600}
 header nav{margin-left:auto;display:flex;gap:10px}
-.ghost{background:rgba(20,15,46,.8);color:var(--ink);border:2px solid var(--edge);border-radius:10px;min-height:44px;padding:0 14px;font-size:17px}
+.ghost{background:rgba(20,15,46,.8);color:var(--ink);border:2px solid var(--edge);border-radius:10px;min-height:44px;padding:0 14px;font-size:20px}
 .ghost:hover{border-color:var(--soft)}
 .stage{overflow-y:auto;padding:10px max(16px,4vw) 32px;max-width:1400px;width:100%;margin:0 auto}
 .card{background:var(--panel);border:2px solid var(--edge);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:clamp(18px,2.4vw,28px);max-width:580px}
 .hud{background:rgba(16,12,38,.96)}
 #place{position:fixed;transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap;text-shadow:0 2px 6px var(--void),0 0 2px var(--void)}
-#place b{display:block;font:600 22px "Pixelify Sans",sans-serif}
+#place b{display:block;font:600 22px "Jersey 15",sans-serif}
 #place span{color:var(--soft);font-size:15px}
 .hero h2{font-size:clamp(32px,4.4vw,46px)}
 .lead{color:var(--soft);font-size:17px;margin:12px 0 0}
 .lead b{color:var(--ink)}
-.go{background:var(--gold);color:#241700;border:0;border-radius:10px;min-height:52px;padding:0 24px;font-weight:600;font-size:20px;box-shadow:inset 0 -4px 0 var(--gold2)}
+.go{background:var(--gold);color:#241700;border:0;border-radius:10px;min-height:52px;padding:0 24px;font-weight:600;font-size:23px;box-shadow:inset 0 -4px 0 var(--gold2)}
 .go:hover{filter:brightness(1.05)}
 .go:active{box-shadow:inset 0 2px 0 var(--gold2);transform:translateY(1px)}
 .go:disabled{opacity:.45}
@@ -67,7 +67,7 @@ form input:disabled{opacity:.5}
 .bad{color:#ff8fa3}
 .ask{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .count{font-size:60px;color:var(--gold);text-align:center;height:0;position:relative;top:-8px;overflow:visible;text-shadow:3px 3px 0 var(--void)}
-.badge{display:inline-block;padding:3px 12px;border-radius:6px;color:var(--void);font-weight:600;font-size:17px}
+.badge{display:inline-block;padding:3px 12px;border-radius:6px;color:var(--void);font-weight:600;font-size:20px}
 .big{font-size:clamp(34px,5vw,50px);margin:12px 0 4px}
 .trans{color:var(--soft);font-size:16px;margin:0}
 .bars{display:grid;gap:7px;margin:18px 0}
@@ -93,28 +93,28 @@ textarea{width:100%;font:inherit;background:var(--void);color:var(--ink);border:
 .ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
 .stop{font-size:17px;color:var(--soft);margin:14px 0 0;min-height:52px}
 .stop b{color:var(--ink)}
-.arrive{font:600 clamp(26px,3.6vw,34px) "Pixelify Sans",sans-serif;color:var(--gold);display:block;animation:pop .5s ease-out}
+.arrive{font:600 clamp(26px,3.6vw,34px) "Jersey 15",sans-serif;color:var(--gold);display:block;animation:pop .5s ease-out}
 @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
 .skip{font-size:14px;color:var(--soft);margin-top:10px}
 .stage{display:flex;flex-direction:column}
 .stage.g{padding-top:6px;padding-bottom:18px}
 .game{flex:1;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:100%;width:100%}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}.topbar>.chip{justify-self:start;max-width:100%}.topbar>.chip:last-child{justify-self:end}
 .chip{background:var(--panel);border:2px solid var(--edge);border-radius:10px;padding:7px 14px;font-size:15px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip b{font:600 18px "Pixelify Sans",sans-serif;color:var(--gold)}
+.chip b{font:600 21px "Jersey 15",sans-serif;color:var(--gold)}
 .sq{display:flex;gap:6px;flex:none}
 .sq i{width:18px;height:18px;border-radius:4px;background:var(--void);border:2px solid var(--edge);transition:background .4s}
 .sq i.cur{border-color:#7ef0ff}
 .qpanel{width:100%;max-width:900px;margin:4vh auto 0;background:var(--panel);border:2px solid var(--edge);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:clamp(18px,2.6vw,30px) clamp(18px,3vw,40px);text-align:center}
 .qpanel small{color:var(--soft);font-size:15px;font-weight:600}
-.qpanel .q{font-size:clamp(30px,4.2vw,52px);margin:8px 0 4px}
+.qpanel .q{font-size:clamp(34px,4.6vw,58px);margin:8px 0 4px}
 .result{max-width:780px;text-align:left}
 .rhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px}.rhead .big{margin:0}
 .result .bars{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;margin:14px 0 8px}
 .answer{width:100%;max-width:640px;margin:0 auto 1vh}
 .answer form{align-items:stretch}
 .answer input{text-align:center}
-.clock{flex:none;width:64px;min-height:52px;display:grid;place-items:center;background:var(--void);border:2px solid #7ef0c0;border-radius:10px;font:600 24px "Pixelify Sans",sans-serif;color:#7ef0c0}
+.clock{flex:none;width:64px;min-height:52px;display:grid;place-items:center;background:var(--void);border:2px solid #7ef0c0;border-radius:10px;font:600 30px "Jersey 15",sans-serif;color:#7ef0c0}
 .clock.pre{color:var(--gold);border-color:var(--gold)}
 .clock.low{color:#ff8fa3;border-color:#ff5d73}
 .answer .fb{min-height:0;margin-top:8px;text-align:center}.answer .ask{justify-content:center}
@@ -122,7 +122,7 @@ textarea{width:100%;font:inherit;background:var(--void);color:var(--ink);border:
 .go.wide{width:100%}
 .banner{text-align:center;margin:5vh auto 0;text-shadow:0 3px 0 var(--void),0 0 14px var(--void);animation:pop .45s ease-out}
 .banner h2{font-size:clamp(40px,6vw,76px);margin:10px 0 2px}
-.banner .pts{font:600 clamp(34px,4.4vw,54px) "Pixelify Sans",sans-serif}
+.banner .pts{font:600 clamp(34px,4.4vw,54px) "Jersey 15",sans-serif}
 .banner small{display:block;color:var(--soft);font-size:17px;font-weight:600}
 .banner span:not(.badge){color:var(--soft);font-size:17px}
 .banner.arrive h2{color:var(--gold)}
@@ -137,7 +137,7 @@ textarea{width:100%;font:inherit;background:var(--void);color:var(--ink);border:
 .mini .row{justify-content:center}
 .kick{color:var(--soft);font-size:14px;font-weight:600}
 .score{display:flex;justify-content:center;align-items:baseline;gap:10px;margin:12px 0 0}
-.score b{font:600 46px/1 "Pixelify Sans",sans-serif;color:var(--gold)}.score span{color:var(--soft)}
+.score b{font:600 46px/1 "Jersey 15",sans-serif;color:var(--gold)}.score span{color:var(--soft)}
 .mini .share{margin:8px 0 0}
 details{margin-top:16px;text-align:left}
 summary{cursor:pointer;color:var(--soft);font-weight:700;text-align:center;list-style:none;padding:6px}
@@ -146,7 +146,7 @@ summary::after{content:" ▾"}details[open] summary::after{content:" ▴"}
 .mini>.ghost{margin-top:10px}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 4px}
 .facts div{background:var(--void);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.45}
-.facts b{display:block;font:600 14px "Pixelify Sans",sans-serif;color:var(--gold);margin-bottom:4px;letter-spacing:.02em}
+.facts b{display:block;font:600 17px "Jersey 15",sans-serif;color:var(--gold);margin-bottom:4px;letter-spacing:.02em}
 .facts em{font-style:normal;font-weight:800;color:var(--ink)}
 .fx{animation:fadein .6s 1.3s both}
 .ladder u.on{background:var(--gold);width:3px}
