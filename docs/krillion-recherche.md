@@ -162,5 +162,11 @@ Spielbarer Prototyp in [`farout/index.html`](../farout/index.html), eine eigenst
 - **Antwortpools:** Jede Antwort hat einen ausdrücklichen Anteil, und pro Frage summieren sich die Anteile auf rund 99 %. Häufige Antworten wurden angehoben (Soccer 33 %, Guitar 27 %, Eagle 17 %). Alltägliche Antworten liegen bei mindestens 1 %, der seltene Rest bei 0,05–0,15 %. So landen Durchschnittsantworten wie Duck oder Swan bei 30 statt 100 Punkten.
 - Strenger Abgleich mit „Did you mean …?“, −5 Punkte pro Fehlversuch, Plural-Erkennung („dolphins“ → Dolphin).
 - Teilbare Ergebniskarte, Streak, Flight Log, Übungsflüge, „Missing? Suggest it“.
-- 21 Fragen, darunter neu „Name a US state“, „Name a river“ und „Name a planet, moon or dwarf planet“. Die Häufigkeiten sind **geschätzte Beispielwerte**.
+- **100 Fragen** aus fünf Themenfeldern, je mit 50–150 Antworten, Übersetzungen (de/es/fr/it) und 5–8 festen Singularity-Kandidaten. Die Häufigkeiten sind **geschätzte Beispielwerte**.
+  - Ursprünglich 21: Länder Europas, Meerestiere, Obst, US-Staaten, Instrumente, Ballsportarten, Elemente, Gemüse, Berufe, Körperteile, Hunderassen, Spiele, Automarken, Flüsse, Gewürze, Bäume, Sprachen, Vögel, Farben, Himmelskörper, Hauptstädte.
+  - Essen & Trinken: Käse, Pizzabelag, Frühstück, Cocktail, Pastaform, Dessert, Fast-Food-Kette, Softdrink, Brot, Süßigkeit, Suppe, Küchenutensil, Frühstücksflocken, japanisches Gericht, Sandwich, Kartoffelgericht.
+  - Natur & Wissenschaft: Dinosaurier, Insekt, Reptil, Blume, afrikanisches Tier, Edelstein, Sternbild, Wetterphänomen, Knochen, Wissenschaftler, Katzenrasse, Berg, Süßwasserfisch, Säugetier, ausgestorbenes Tier, Tier mit Streifen.
+  - Geografie: Länder Afrikas/Asiens, Insel, Wüste, See, Städte in USA/Italien/Deutschland/Australien/Frankreich/Spanien/Kanada, Meer, Gebirge, Bauwerk, Vulkan.
+  - Kultur & Unterhaltung: Superheld, Disney/Pixar-Film, Maler, Komponist, griechische Gottheit, Harry-Potter- und Star-Wars-Figur, Märchen, Beatles-Song, Musikgenre, Tanzstil, olympische Sportart, Pokémon, Videospielreihe, römischer Kaiser, Shakespeare-Figur.
+  - Alltag: Kleidung, Schulfach, Handwerkzeug, Möbel, Fahrzeug, geometrische Form, Maßeinheit, Stoff, Spielzeug, Schuh, Währung, Waffe, Kartenspiel, Kampfkunst, Boot/Schiff.
 - **Vor dem Start:** prüfen, ob der Name „Far Out“ frei ist. Eine Suche ergab eine bestehende App „Farout – Krillion Trivia Dive“ von einem anderen Anbieter, der Name ist also wahrscheinlich schon belegt.
