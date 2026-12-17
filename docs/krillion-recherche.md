@@ -144,6 +144,7 @@ Spielbarer Prototyp in [`farout/index.html`](../farout/index.html), eine eigenst
   - Oben eine schmale Leiste mit der aktuellen Station, sieben Rundenkästchen in Stufenfarbe und dem Punktestand.
   - In der Mitte groß die Frage, darunter frei die Szene mit Himmelskörper und Rakete.
   - Unten die Eingabezeile aus Countdown-Kästchen, Eingabefeld und GO.
+- **Start-, End- und Statistikseite:** alles mittig. Der Himmelskörper steht oben als Hintergrund, darunter eine kompakte Karte. Details wie die Punktetabelle oder die einzelnen Antworten sind aufklappbar.
 - **Rundenablauf** (immer nur ein Blickpunkt):
   1. Nach dem Absenden blenden Frage und Eingabe aus.
   2. Über der Szene stehen nur Stufe, Antwort und Punkte, während die Rakete seitwärts fliegt. Die Sterne ziehen in Parallaxe nach links, der alte Himmelskörper gleitet hinaus, der neue herein, und die Punkte in der Leiste zählen hoch.
