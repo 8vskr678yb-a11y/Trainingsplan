@@ -47,7 +47,7 @@ export function Today({ onSettings }: { onSettings: () => void }) {
       <main className="pt-safe min-h-0 flex-1 overflow-y-auto px-4 pb-4">
         {/* Datum + Wochenstreifen */}
         <div className="mt-1 flex items-center justify-between">
-          <div className="text-xs font-bold uppercase tracking-[0.18em] text-mut">
+          <div className="text-[13px] font-medium text-mut">
             {WEEKDAY_LONG[wd]} · {now.toLocaleDateString('de-CH', { day: 'numeric', month: 'long' })}
           </div>
           <button
@@ -70,7 +70,7 @@ export function Today({ onSettings }: { onSettings: () => void }) {
                 key={i}
                 className={`flex flex-col items-center gap-1.5 rounded-xl py-2 ${isToday ? 'bg-surface-2' : ''}`}
               >
-                <span className={`text-[11px] font-bold ${isToday ? 'text-ink' : 'text-mut'}`}>{day.short}</span>
+                <span className={`text-[11px] font-medium ${isToday ? 'text-ink' : 'text-mut'}`}>{day.short}</span>
                 {sessions.some((s) => sameLocalDay(s.date, d)) ? (
                   <Check size={14} strokeWidth={3.5} className="-my-1 text-acc" aria-label="trainiert" />
                 ) : (
@@ -93,14 +93,10 @@ export function Today({ onSettings }: { onSettings: () => void }) {
           transition={{ duration: 0.2 }}
           className="mt-6"
         >
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em]"
-            style={{ color: meta.color, background: `color-mix(in srgb, ${meta.color} 14%, transparent)` }}
-          >
-            <span className="h-1.5 w-1.5 rounded-full" style={{ background: meta.color }} />
+          <div className="text-[15px] font-medium" style={{ color: today.type === 'game' ? meta.color : 'var(--mut)' }}>
             {meta.label}
-          </span>
-          <h1 className="num mt-2 text-[64px] uppercase">{workoutId ? plan.workouts[workoutId].name : today.label}</h1>
+          </div>
+          <h1 className="mt-1 text-[32px] font-semibold leading-tight tracking-tight">{workoutId ? plan.workouts[workoutId].name : today.label}</h1>
 
           {workoutId ? (
             <WorkoutInfo workoutId={workoutId} phase={phase} week={week} sessions={sessions} doneSets={doneToday?.entries.reduce((n, e) => n + e.sets.length, 0)} />
@@ -118,16 +114,15 @@ export function Today({ onSettings }: { onSettings: () => void }) {
             type="button"
             whileTap={{ scale: 0.97 }}
             onClick={() => start(workoutId)}
-            className="flex h-[76px] w-full items-center justify-center gap-3 rounded-2xl bg-acc text-[22px] font-extrabold text-acc-ink"
+            className="flex h-16 w-full items-center justify-center gap-3 rounded-xl bg-acc text-[18px] font-semibold text-acc-ink"
           >
-            <Play size={26} strokeWidth={3} fill="currentColor" />
             {plan.workouts[workoutId].name} starten
           </motion.button>
         ) : (
           <button
             type="button"
             onClick={() => setPicker(true)}
-            className="flex h-16 w-full items-center justify-center gap-2 rounded-2xl bg-surface text-lg font-bold active:scale-[0.98] transition-transform"
+            className="flex h-16 w-full items-center justify-center gap-2 rounded-xl bg-surface text-lg font-medium active:scale-[0.98] transition-transform"
           >
             {doneToday ? 'Weiteres Training starten' : 'Trotzdem trainieren'}
             <ChevronRight size={22} strokeWidth={2.75} />
@@ -138,17 +133,17 @@ export function Today({ onSettings }: { onSettings: () => void }) {
       <AnimatePresence>
         {picker && (
           <Sheet key="picker" onClose={() => setPicker(false)}>
-            <h2 className="mb-4 text-xl font-extrabold">Training wählen</h2>
+            <h2 className="mb-4 text-xl font-semibold">Training wählen</h2>
             <div className="grid gap-2">
               {(['legs', 'upper', 'knee'] as WorkoutId[]).map((id) => (
                 <button
                   key={id}
                   type="button"
                   onClick={() => start(id)}
-                  className="flex h-[72px] items-center gap-3 rounded-2xl bg-surface-2 px-5 text-left active:scale-[0.98] transition-transform"
+                  className="flex h-[72px] items-center gap-3 rounded-xl bg-surface-2 px-5 text-left active:scale-[0.98] transition-transform"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-lg font-extrabold">{plan.workouts[id].name}</div>
+                    <div className="text-lg font-semibold">{plan.workouts[id].name}</div>
                     <div className="text-sm font-semibold text-mut">
                       {itemsFor(id, phase).length} Übungen{id === 'legs' ? ` · Phase ${phase}` : ''}
                     </div>
@@ -216,15 +211,15 @@ function WorkoutInfo({
         <motion.div
           initial={{ scale: 0.96, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="mt-4 flex items-center gap-3 rounded-2xl bg-acc px-4 py-3 text-acc-ink"
+          className="mt-4 flex items-center gap-3 rounded-xl bg-acc px-4 py-3 text-acc-ink"
         >
           <Check size={26} strokeWidth={3.25} />
-          <div className="font-extrabold">Heute erledigt · {doneSets} {doneSets === 1 ? 'Satz' : 'Sätze'}</div>
+          <div className="font-semibold">Heute erledigt · {doneSets} {doneSets === 1 ? 'Satz' : 'Sätze'}</div>
         </motion.div>
       )}
 
       {ups > 0 && doneSets == null && (
-        <div className="mt-4 flex items-center gap-2 text-sm font-bold text-acc">
+        <div className="mt-4 flex items-center gap-2 text-sm font-medium text-acc">
           <TrendingUp size={18} strokeWidth={2.75} />
           {ups === 1 ? '1 Übung bereit für mehr Gewicht' : `${ups} Übungen bereit für mehr Gewicht`}
         </div>
@@ -239,14 +234,14 @@ function WorkoutInfo({
           return (
             <li key={i}>
               {showSection && (
-                <div className="mb-1 mt-4 text-[11px] font-bold uppercase tracking-[0.18em] text-mut first:mt-0">
+                <div className="mb-1 mt-4 text-[13px] font-medium text-mut first:mt-0">
                   {section}
                 </div>
               )}
               <div className="flex items-center gap-3 border-b border-line/70 py-2.5">
-                <span className="num w-6 shrink-0 text-[20px] text-mut">{i + 1}</span>
+                <span className="w-6 shrink-0 text-[13px] tabular-nums text-mut">{i + 1}</span>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[15px] font-bold">
+                  <div className="truncate text-[15px] font-medium">
                     {ex.name}
                     {up && <TrendingUp size={15} strokeWidth={3} className="ml-1.5 inline -translate-y-px text-acc" />}
                   </div>
@@ -257,8 +252,8 @@ function WorkoutInfo({
                 </div>
                 {hasWeight && weight ? (
                   <div className="shrink-0 text-right">
-                    <span className="num text-[28px]">{fmtKg(weight)}</span>
-                    <span className="ml-0.5 text-xs font-bold text-mut">kg</span>
+                    <span className="num text-[20px]">{fmtKg(weight)}</span>
+                    <span className="ml-0.5 text-xs font-medium text-mut">kg</span>
                   </div>
                 ) : item.weightLabel ? (
                   <span className="shrink-0 text-[13px] font-semibold text-mut">{item.weightLabel}</span>
@@ -284,13 +279,13 @@ function OffDay({ type, next }: { type: DayType; next: ReturnType<typeof nextGym
     <>
       <div className="mt-2 text-[15px] font-semibold text-mut">{text[type]}</div>
       {next?.day.workoutId && (
-        <div className="mt-6 rounded-2xl bg-surface p-4">
-          <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-mut">
+        <div className="mt-6 rounded-xl bg-surface p-4">
+          <div className="text-[13px] font-medium text-mut">
             Nächstes Gym · {next.inDays === 1 ? 'morgen' : `in ${next.inDays} Tagen`}
           </div>
           <div className="mt-1 flex items-baseline justify-between gap-3">
-            <span className="num text-[34px] uppercase">{plan.workouts[next.day.workoutId].name}</span>
-            <span className="text-sm font-bold text-mut">{WEEKDAY_LONG[weekdayIndex(next.date)]}</span>
+            <span className="text-[20px] font-semibold">{plan.workouts[next.day.workoutId].name}</span>
+            <span className="text-sm font-medium text-mut">{WEEKDAY_LONG[weekdayIndex(next.date)]}</span>
           </div>
         </div>
       )}
@@ -310,11 +305,11 @@ function BackupReminder({ count, lastExport, snoozeUntil }: { count: number; las
     <motion.div
       initial={{ opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mt-4 flex items-center gap-2 rounded-2xl border border-line bg-surface py-2 pl-3 pr-1"
+      className="mt-4 flex items-center gap-2 rounded-xl border border-line bg-surface py-2 pl-3 pr-1"
     >
       <Download size={20} className="shrink-0 text-acc" strokeWidth={2.5} />
       <div className="min-w-0 flex-1 text-[13px] leading-tight">
-        <div className="font-extrabold">{since == null ? 'Noch nie gesichert' : `Letzte Sicherung vor ${since} Tagen`}</div>
+        <div className="font-semibold">{since == null ? 'Noch nie gesichert' : `Letzte Sicherung vor ${since} Tagen`}</div>
         <div className="text-mut">
           {count} {count === 1 ? 'Training' : 'Trainings'} nur auf diesem Gerät
         </div>
@@ -322,7 +317,7 @@ function BackupReminder({ count, lastExport, snoozeUntil }: { count: number; las
       <button
         type="button"
         onClick={() => void exportBackup()}
-        className="h-11 shrink-0 rounded-xl bg-acc px-3 text-[14px] font-extrabold text-acc-ink active:scale-95"
+        className="h-11 shrink-0 rounded-xl bg-acc px-3 text-[14px] font-semibold text-acc-ink active:scale-95"
       >
         Sichern
       </button>

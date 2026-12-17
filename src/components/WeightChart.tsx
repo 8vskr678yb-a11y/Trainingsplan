@@ -115,8 +115,8 @@ export function WeightChart({ points, unit }: Props) {
             width: 160,
           }}
         >
-          <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-mut">{fmtDate(hp.date)}</div>
-          <div className="num text-[26px] text-ink">
+          <div className="text-[13px] font-medium text-mut">{fmtDate(hp.date)}</div>
+          <div className="num text-[22px] text-ink">
             {fmtKg(hp.value)} <span className="text-[15px] text-mut">{unit}</span>
           </div>
           <div className="truncate text-[12px] font-semibold text-mut">{hp.detail}</div>

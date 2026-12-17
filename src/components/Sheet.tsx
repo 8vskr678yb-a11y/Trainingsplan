@@ -24,5 +24,5 @@ export function Sheet({ children, onClose }: { children: React.ReactNode; onClos
   );
 }
 
-export const sheetBtn = 'flex h-[68px] w-full items-center justify-center gap-2 rounded-2xl text-lg font-extrabold active:scale-[0.98] transition-transform';
+export const sheetBtn = 'flex h-[68px] w-full items-center justify-center gap-2 rounded-xl text-lg font-semibold active:scale-[0.98] transition-transform';
 

@@ -44,7 +44,7 @@ export function RestTimer({ endsAt, total, vibrate, sound, nextLabel, onAdjust, 
   const ss = String(left % 60).padStart(2, '0');
 
   const small =
-    'num h-16 flex-1 rounded-2xl bg-surface-2 text-[28px] text-ink active:scale-95 transition-transform';
+    'num h-16 flex-1 rounded-xl bg-surface-2 text-[22px] text-ink active:scale-95 transition-transform';
 
   return (
     <motion.div
@@ -69,7 +69,7 @@ export function RestTimer({ endsAt, total, vibrate, sound, nextLabel, onAdjust, 
       >
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-current opacity-25" />
         <div className="flex items-baseline justify-between">
-          <span className={`text-sm font-bold uppercase tracking-[0.18em] ${over ? '' : 'text-mut'}`}>
+          <span className={`text-[15px] font-medium ${over ? '' : 'text-mut'}`}>
             {over ? 'Pause vorbei' : 'Pause'}
           </span>
           <span className={`max-w-[60%] truncate text-right text-sm font-semibold ${over ? '' : 'text-mut'}`}>
@@ -78,7 +78,7 @@ export function RestTimer({ endsAt, total, vibrate, sound, nextLabel, onAdjust, 
         </div>
 
         <motion.div
-          className="num my-2 text-center text-[148px]"
+          className="num my-2 text-center text-[112px]"
           animate={over ? { scale: [1, 1.06, 1] } : { scale: 1 }}
           transition={over ? { repeat: Infinity, duration: 0.6 } : undefined}
           aria-live="off"
@@ -104,7 +104,7 @@ export function RestTimer({ endsAt, total, vibrate, sound, nextLabel, onAdjust, 
         <button
           type="button"
           onClick={onClose}
-          className={`flex h-[72px] w-full items-center justify-center gap-2 rounded-2xl text-xl font-extrabold active:scale-[0.98] transition-transform ${
+          className={`flex h-[72px] w-full items-center justify-center gap-2 rounded-xl text-xl font-semibold active:scale-[0.98] transition-transform ${
             over ? 'bg-acc-ink text-acc' : 'bg-ink text-bg'
           }`}
         >

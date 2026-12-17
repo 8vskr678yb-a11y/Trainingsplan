@@ -66,12 +66,12 @@ function Header({ title, onBack, backLabel, right }: { title: string; onBack: ()
   return (
     <header className="pt-safe shrink-0 px-2">
       <div className="flex items-center justify-between">
-        <button type="button" onClick={onBack} className="flex h-12 items-center gap-1 rounded-xl pl-1 pr-3 text-[15px] font-bold text-mut active:bg-surface">
+        <button type="button" onClick={onBack} className="flex h-12 items-center gap-1 rounded-xl pl-1 pr-3 text-[15px] font-medium text-mut active:bg-surface">
           <ChevronLeft size={26} /> {backLabel}
         </button>
         {right}
       </div>
-      <h1 className="num px-2 text-[44px] uppercase">{title}</h1>
+      <h1 className="px-2 text-[28px] font-semibold tracking-tight">{title}</h1>
     </header>
   );
 }
@@ -89,7 +89,7 @@ function Home({ onOpen, onClose }: { onOpen: (v: View) => void; onClose: () => v
       className="flex min-h-[72px] w-full items-center gap-3 border-b border-line/70 px-1 text-left active:bg-surface/60"
     >
       <div className="min-w-0 flex-1">
-        <div className="text-[17px] font-extrabold">{label}</div>
+        <div className="text-[17px] font-semibold">{label}</div>
         <div className="text-[13px] font-semibold text-mut">{sub}</div>
       </div>
       <ChevronRight size={22} className="text-mut" />
@@ -99,7 +99,7 @@ function Home({ onOpen, onClose }: { onOpen: (v: View) => void; onClose: () => v
   return (
     <>
       <header className="pt-safe flex shrink-0 items-center justify-between px-4">
-        <h1 className="num mt-2 text-[44px] uppercase">Trainingsplan</h1>
+        <h1 className="mt-2 text-[28px] font-semibold tracking-tight">Trainingsplan</h1>
         <button type="button" aria-label="Schliessen" onClick={onClose} className="grid h-12 w-12 place-items-center rounded-xl bg-surface text-mut active:scale-95">
           <X size={24} />
         </button>
@@ -160,7 +160,7 @@ function WorkoutEdit({ id, onBack }: { id: WorkoutId; onBack: () => void }) {
       <Header title={w.name} onBack={onBack} backLabel="Trainingsplan" />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-8">
         <label className="mt-2 block">
-          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-mut">Name</span>
+          <span className="text-[13px] font-medium text-mut">Name</span>
           <input
             className={`${input} mt-1`}
             value={w.name}
@@ -170,7 +170,7 @@ function WorkoutEdit({ id, onBack }: { id: WorkoutId; onBack: () => void }) {
         </label>
         <div className="mt-2 flex min-h-[60px] items-center justify-between border-b border-line/70">
           <div>
-            <div className="text-[16px] font-bold">Pausentimer</div>
+            <div className="text-[16px] font-medium">Pausentimer</div>
             <div className="text-[12px] text-mut">Nach jedem Satz</div>
           </div>
           <button
@@ -191,7 +191,7 @@ function WorkoutEdit({ id, onBack }: { id: WorkoutId; onBack: () => void }) {
         {w.sections.map((s, si) => (
           <section key={si} className="mt-6">
             {(s.title || s.phase) && (
-              <h2 className="mb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-acc">
+              <h2 className="mb-1 text-[13px] font-medium text-acc">
                 {s.title}
                 {s.phase ? ` · Phase ${s.phase}` : ''}
               </h2>
@@ -206,9 +206,9 @@ function WorkoutEdit({ id, onBack }: { id: WorkoutId; onBack: () => void }) {
                       onClick={() => setEdit({ workoutId: id, section: si, index: i })}
                       className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left active:opacity-70"
                     >
-                      <span className="num w-6 shrink-0 text-[20px] text-mut">{i + 1}</span>
+                      <span className="w-6 shrink-0 text-[13px] tabular-nums text-mut">{i + 1}</span>
                       <div className="min-w-0">
-                        <div className="truncate text-[15px] font-bold">{ex?.name ?? it.exerciseId}</div>
+                        <div className="truncate text-[15px] font-medium">{ex?.name ?? it.exerciseId}</div>
                         <div className="truncate text-[13px] font-medium text-mut">
                           {it.sets} × {it.repsLabel}
                           {it.weight ? ` · ${fmtKg(it.weight)} kg` : it.weightLabel ? ` · ${it.weightLabel}` : ''}
@@ -230,7 +230,7 @@ function WorkoutEdit({ id, onBack }: { id: WorkoutId; onBack: () => void }) {
             <button
               type="button"
               onClick={() => setEdit({ workoutId: id, section: si, index: 'new' })}
-              className="mt-2 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line text-[15px] font-bold text-ink active:bg-surface"
+              className="mt-2 flex h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line text-[15px] font-medium text-ink active:bg-surface"
             >
               <Plus size={20} strokeWidth={2.75} /> Übung hinzufügen
             </button>
@@ -327,7 +327,7 @@ function ItemSheet({ target, onClose }: { target: EditTarget; onClose: () => voi
   return (
     <Sheet onClose={onClose}>
       <div className="max-h-[80vh] overflow-y-auto pb-2">
-        <h2 className="text-xl font-extrabold">{isNew ? 'Übung hinzufügen' : 'Übung bearbeiten'}</h2>
+        <h2 className="text-xl font-semibold">{isNew ? 'Übung hinzufügen' : 'Übung bearbeiten'}</h2>
 
         <Field label="Name" hint={isNew ? 'Gleicher Name wie eine frühere Übung = gemeinsamer Verlauf' : 'Umbenennen behält den Verlauf'}>
           <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="z.B. Bankdrücken" list="exercise-names" autoCapitalize="words" />
@@ -346,7 +346,7 @@ function ItemSheet({ target, onClose }: { target: EditTarget; onClose: () => voi
                 type="button"
                 aria-pressed={kind === k.v}
                 onClick={() => setKind(k.v)}
-                className={`h-11 rounded-xl text-[14px] font-bold ${kind === k.v ? 'bg-acc text-acc-ink' : 'bg-surface-2 text-mut'}`}
+                className={`h-11 rounded-xl text-[14px] font-medium ${kind === k.v ? 'bg-acc text-acc-ink' : 'bg-surface-2 text-mut'}`}
               >
                 {k.label}
               </button>
@@ -360,7 +360,7 @@ function ItemSheet({ target, onClose }: { target: EditTarget; onClose: () => voi
               <button type="button" aria-label="Weniger Sätze" onClick={() => setSets(Math.max(1, sets - 1))} className="grid h-12 w-12 place-items-center rounded-xl bg-surface-2">
                 <Minus size={20} strokeWidth={2.75} />
               </button>
-              <span className="num w-10 text-center text-[32px]">{sets}</span>
+              <span className="num w-10 text-center text-[26px]">{sets}</span>
               <button type="button" aria-label="Mehr Sätze" onClick={() => setSets(Math.min(10, sets + 1))} className="grid h-12 w-12 place-items-center rounded-xl bg-surface-2">
                 <Plus size={20} strokeWidth={2.75} />
               </button>
@@ -387,7 +387,7 @@ function ItemSheet({ target, onClose }: { target: EditTarget; onClose: () => voi
             <button type="button" aria-label="Kürzere Pause" onClick={() => stepRest(-1)} className="grid h-12 w-12 place-items-center rounded-xl bg-surface-2">
               <Minus size={20} strokeWidth={2.75} />
             </button>
-            <span className="num w-16 text-center text-[30px]">{fmtRest(rest ?? defRest)}</span>
+            <span className="num w-16 text-center text-[24px]">{fmtRest(rest ?? defRest)}</span>
             <button type="button" aria-label="Längere Pause" onClick={() => stepRest(1)} className="grid h-12 w-12 place-items-center rounded-xl bg-surface-2">
               <Plus size={20} strokeWidth={2.75} />
             </button>
@@ -395,7 +395,7 @@ function ItemSheet({ target, onClose }: { target: EditTarget; onClose: () => voi
               type="button"
               onClick={() => setRest(undefined)}
               aria-pressed={rest == null}
-              className={`ml-auto h-12 rounded-xl px-3 text-[14px] font-bold ${rest == null ? 'bg-acc text-acc-ink' : 'bg-surface-2 text-mut'}`}
+              className={`ml-auto h-12 rounded-xl px-3 text-[14px] font-medium ${rest == null ? 'bg-acc text-acc-ink' : 'bg-surface-2 text-mut'}`}
             >
               Standard
             </button>
@@ -415,7 +415,7 @@ function ItemSheet({ target, onClose }: { target: EditTarget; onClose: () => voi
                   type="button"
                   aria-pressed={fromPhase === v}
                   onClick={() => setFromPhase(v)}
-                  className={`h-11 rounded-xl text-[14px] font-bold ${fromPhase === v ? 'bg-acc text-acc-ink' : 'bg-surface-2 text-mut'}`}
+                  className={`h-11 rounded-xl text-[14px] font-medium ${fromPhase === v ? 'bg-acc text-acc-ink' : 'bg-surface-2 text-mut'}`}
                 >
                   {v ? `Phase ${v}` : 'Immer'}
                 </button>
@@ -424,7 +424,7 @@ function ItemSheet({ target, onClose }: { target: EditTarget; onClose: () => voi
           </Field>
         )}
 
-        {err && <p className="mt-3 text-sm font-bold text-game">{err}</p>}
+        {err && <p className="mt-3 text-sm font-medium text-game">{err}</p>}
 
         <div className="mt-5 grid gap-2">
           <button type="button" onClick={save} className={`${sheetBtn} bg-acc text-acc-ink`}>
@@ -444,7 +444,7 @@ function ItemSheet({ target, onClose }: { target: EditTarget; onClose: () => voi
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <div className="mt-4" role="group" aria-label={label}>
-      <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-mut">{label}</span>
+      <span className="text-[13px] font-medium text-mut">{label}</span>
       <div className="mt-1">{children}</div>
       {hint && <span className="mt-1 block text-[12px] text-mut">{hint}</span>}
     </div>
@@ -462,7 +462,7 @@ function WeekEdit({ onBack }: { onBack: () => void }) {
         {plan.week.map((d, i) => (
           <div key={i} className="border-b border-line/70 py-3">
             <div className="flex items-center gap-3">
-              <span className="num w-10 text-[28px]">{d.short}</span>
+              <span className="w-10 text-[17px] font-medium">{d.short}</span>
               <div className="grid flex-1 grid-cols-4 gap-1">
                 {TYPES.map((t) => (
                   <button
@@ -482,7 +482,7 @@ function WeekEdit({ onBack }: { onBack: () => void }) {
                         }
                       })
                     }
-                    className="h-10 rounded-lg text-[12px] font-bold"
+                    className="h-10 rounded-lg text-[12px] font-medium"
                     style={
                       d.type === t
                         ? { background: TYPE_META[t].color, color: 'var(--acc-ink)' }
@@ -508,7 +508,7 @@ function WeekEdit({ onBack }: { onBack: () => void }) {
                           p.week[i].label = p.workouts[id].name;
                         })
                       }
-                      className={`h-10 truncate rounded-lg px-1 text-[13px] font-bold ${d.workoutId === id ? 'bg-ink text-bg' : 'bg-surface text-mut'}`}
+                      className={`h-10 truncate rounded-lg px-1 text-[13px] font-medium ${d.workoutId === id ? 'bg-ink text-bg' : 'bg-surface text-mut'}`}
                     >
                       {plan.workouts[id].name}
                     </button>
@@ -527,14 +527,14 @@ function WeekEdit({ onBack }: { onBack: () => void }) {
         ))}
         <label className="mt-5 flex items-center justify-between gap-3">
           <div>
-            <div className="text-[16px] font-bold">Saisonende</div>
+            <div className="text-[16px] font-medium">Saisonende</div>
             <div className="text-[12px] text-mut">Danach keine Spiele mehr</div>
           </div>
           <input
             type="date"
             value={plan.seasonEnd}
             onChange={(e) => e.target.value && setPlan((p) => void (p.seasonEnd = e.target.value))}
-            className="h-12 rounded-xl border border-line bg-surface-2 px-3 text-[15px] font-bold text-ink [color-scheme:dark]"
+            className="h-12 rounded-xl border border-line bg-surface-2 px-3 text-[15px] font-medium text-ink [color-scheme:dark]"
           />
         </label>
       </div>

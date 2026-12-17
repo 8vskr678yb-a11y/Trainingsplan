@@ -84,16 +84,16 @@ export function Week() {
             dragElastic={0.2}
             onDragEnd={(_, i) => (i.offset.x < -70 ? go(offset + 1) : i.offset.x > 70 ? go(offset - 1) : null)}
           >
-            <div className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-mut">
+            <div className="mt-6 text-[13px] font-medium text-mut">
               KW {isoWeek(monday)} · {fmt(monday, { day: 'numeric', month: 'short' })} – {fmt(sunday, { day: 'numeric', month: 'short' })}
             </div>
-            <h1 className="num mt-1 text-[56px] uppercase">{label}</h1>
+            <h1 className="mt-1 text-[32px] font-semibold leading-tight tracking-tight">{label}</h1>
 
             {/* Anzeigetafel */}
             <div className="mt-4 flex items-stretch gap-2">
-              <div className="flex flex-1 flex-col justify-between rounded-2xl bg-board px-4 py-3">
-                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-board-mut">Gym erledigt</span>
-                <span className="num text-[60px] text-board-ink">
+              <div className="flex flex-1 flex-col justify-between rounded-xl bg-surface px-4 py-3">
+                <span className="text-[13px] font-medium text-board-mut">Gym erledigt</span>
+                <span className="num text-[40px] text-board-ink">
                   {gymDone}
                   <span className="text-board-mut">/{gymPlanned}</span>
                 </span>
@@ -120,20 +120,20 @@ export function Week() {
                   >
                     <span className="absolute inset-y-3 left-0 w-1 rounded-full" style={{ background: meta.color, opacity: day.type === 'rest' ? 0.35 : 1 }} />
                     <div className="w-12 shrink-0 pl-1">
-                      <div className={`num text-[28px] ${isToday ? 'text-ink' : past ? 'text-mut' : 'text-ink/80'}`}>{day.short}</div>
+                      <div className={`text-[17px] font-medium ${isToday ? 'text-ink' : past ? 'text-mut' : 'text-ink/80'}`}>{day.short}</div>
                       <div className="text-[12px] font-semibold text-mut">{fmt(d, { day: 'numeric', month: 'numeric' })}</div>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[16px] font-bold">
+                      <div className="truncate text-[16px] font-medium">
                         {day.workoutId ? plan.workouts[day.workoutId].name : day.label}
-                        {isToday && <span className="ml-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-acc">Heute</span>}
+                        {isToday && <span className="ml-2 text-[13px] font-medium text-acc">Heute</span>}
                       </div>
                       <div className="truncate text-[13px] font-semibold" style={{ color: meta.color }}>
                         {meta.label}
                         {day.workoutId === 'legs' && <span className="text-mut"> · Phase {phase}</span>}
                       </div>
                       {extra.map((s) => (
-                        <div key={s.id} className="mt-0.5 flex items-center gap-1 text-[13px] font-bold text-acc">
+                        <div key={s.id} className="mt-0.5 flex items-center gap-1 text-[13px] font-medium text-acc">
                           <Check size={14} strokeWidth={3} /> + {plan.workouts[s.workoutId].name}
                         </div>
                       ))}
@@ -146,7 +146,7 @@ export function Week() {
                       >
                         <Check size={18} strokeWidth={3.25} />
                         <span className="num text-[20px]">{sets}</span>
-                        <span className="text-[11px] font-bold">Sätze</span>
+                        <span className="text-[11px] font-medium">Sätze</span>
                       </motion.div>
                     ) : day.type === 'gym' && past ? (
                       <span className="shrink-0 text-[13px] font-semibold text-mut">nicht erfasst</span>
@@ -170,7 +170,7 @@ export function Week() {
           type="button"
           aria-label="Vorherige Woche"
           onClick={() => go(offset - 1)}
-          className="grid h-14 w-16 place-items-center rounded-2xl bg-surface active:scale-95"
+          className="grid h-14 w-16 place-items-center rounded-xl bg-surface active:scale-95"
         >
           <ChevronLeft size={28} strokeWidth={2.75} />
         </button>
@@ -178,7 +178,7 @@ export function Week() {
           type="button"
           disabled={offset === 0}
           onClick={() => go(0)}
-          className="h-14 flex-1 rounded-2xl bg-surface text-[16px] font-bold active:scale-[0.98] disabled:text-mut"
+          className="h-14 flex-1 rounded-xl bg-surface text-[16px] font-medium active:scale-[0.98] disabled:text-mut"
         >
           {offset === 0 ? `KW ${isoWeek(monday)}` : 'Zur aktuellen Woche'}
         </button>
@@ -186,7 +186,7 @@ export function Week() {
           type="button"
           aria-label="Nächste Woche"
           onClick={() => go(offset + 1)}
-          className="grid h-14 w-16 place-items-center rounded-2xl bg-surface active:scale-95"
+          className="grid h-14 w-16 place-items-center rounded-xl bg-surface active:scale-95"
         >
           <ChevronRight size={28} strokeWidth={2.75} />
         </button>
@@ -197,11 +197,11 @@ export function Week() {
 
 function Count({ n, label, color }: { n: number; label: string; color: string }) {
   return (
-    <div className="flex flex-1 items-center justify-between gap-2 rounded-2xl bg-surface px-3">
-      <span className="text-[12px] font-bold leading-tight" style={{ color }}>
+    <div className="flex flex-1 items-center justify-between gap-2 rounded-xl bg-surface px-3">
+      <span className="text-[12px] font-medium leading-tight" style={{ color }}>
         {label}
       </span>
-      <span className="num text-[34px]">{n}</span>
+      <span className="num text-[28px]">{n}</span>
     </div>
   );
 }

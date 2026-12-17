@@ -86,7 +86,7 @@ function List({ sessions, onOpen }: { sessions: Session[]; onOpen: (id: string, 
 
   return (
     <div className="pt-safe h-full overflow-y-auto px-4 pb-6">
-      <h1 className="num mt-6 text-[64px] uppercase">Verlauf</h1>
+      <h1 className="mt-6 text-[32px] font-semibold leading-tight tracking-tight">Verlauf</h1>
       <div className="text-[15px] font-semibold text-mut">
         {sessions.length === 0
           ? 'Noch keine Trainings gespeichert.'
@@ -95,7 +95,7 @@ function List({ sessions, onOpen }: { sessions: Session[]; onOpen: (id: string, 
 
       {groups.map(({ title, items }) => (
         <section key={title} className="mt-6">
-          <h2 className="mb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-mut">{title}</h2>
+          <h2 className="mb-1 text-[13px] font-medium text-mut">{title}</h2>
           <ul>
             {items.map((item) => {
               const h = historyFor(sessions, item.exerciseId);
@@ -116,7 +116,7 @@ function List({ sessions, onOpen }: { sessions: Session[]; onOpen: (id: string, 
                     className="flex min-h-[64px] w-full items-center gap-3 border-b border-line/70 py-2 text-left active:bg-surface/60 disabled:opacity-45"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[15px] font-bold">
+                      <div className="truncate text-[15px] font-medium">
                         {ex.name}
                         {up && <TrendingUp size={15} strokeWidth={3} className="ml-1.5 inline -translate-y-px text-acc" />}
                       </div>
@@ -126,10 +126,10 @@ function List({ sessions, onOpen }: { sessions: Session[]; onOpen: (id: string, 
                     </div>
                     {val != null && (
                       <div className="shrink-0 text-right">
-                        <span className="num text-[28px]">{fmtKg(val)}</span>
-                        <span className="ml-0.5 text-xs font-bold text-mut">{w ? 'kg' : t ? 'Sek' : 'Wdh.'}</span>
+                        <span className="num text-[20px]">{fmtKg(val)}</span>
+                        <span className="ml-0.5 text-xs font-medium text-mut">{w ? 'kg' : t ? 'Sek' : 'Wdh.'}</span>
                         {delta !== 0 && (
-                          <div className={`text-[12px] font-bold ${delta > 0 ? 'text-acc' : 'text-mut'}`}>
+                          <div className={`text-[12px] font-medium ${delta > 0 ? 'text-acc' : 'text-mut'}`}>
                             {delta > 0 ? '+' : '−'}
                             {fmtKg(Math.abs(delta))} kg
                           </div>
@@ -188,14 +188,14 @@ function Detail({
         <button
           type="button"
           onClick={onBack}
-          className="flex h-12 items-center gap-1 rounded-xl pl-1 pr-3 text-[15px] font-bold text-mut active:bg-surface"
+          className="flex h-12 items-center gap-1 rounded-xl pl-1 pr-3 text-[15px] font-medium text-mut active:bg-surface"
         >
           <ChevronLeft size={26} /> Verlauf
         </button>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
-        <h1 className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight">{ex.name}</h1>
+        <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-tight">{ex.name}</h1>
         <div className="text-[15px] font-semibold text-mut">
           {item.repsLabel ? `Plan: ${item.sets} × ${item.repsLabel}` : 'Nicht mehr im Plan'}
         </div>
@@ -203,15 +203,15 @@ function Detail({
         {cur && (
           <div className="mt-4 flex items-end gap-6">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-mut">Aktuell</div>
-              <div className="num text-[72px]">
+              <div className="text-[13px] font-medium text-mut">Aktuell</div>
+              <div className="num text-[56px]">
                 {fmtKg(cur.value)}
                 <span className="ml-1 text-[22px] text-mut">{unit}</span>
               </div>
             </div>
             <div className="pb-2">
               {change !== 0 && (
-                <div className={`num text-[28px] ${change > 0 ? 'text-acc' : 'text-mut'}`}>
+                <div className={`num text-[24px] ${change > 0 ? 'text-acc' : 'text-mut'}`}>
                   {change > 0 ? '+' : '−'}
                   {fmtKg(Math.abs(change))}
                   <span className="ml-0.5 text-[15px]">{unit}</span>
@@ -225,7 +225,7 @@ function Detail({
         )}
 
         {up && (
-          <div className="mt-3 flex items-center gap-2 rounded-xl border-2 border-acc/60 bg-acc/10 px-3 py-2 text-sm font-bold text-acc">
+          <div className="mt-3 flex items-center gap-2 rounded-xl border-2 border-acc/60 bg-acc/10 px-3 py-2 text-sm font-medium text-acc">
             <TrendingUp size={18} strokeWidth={2.75} /> Bereit für mehr Gewicht
           </div>
         )}
@@ -239,21 +239,21 @@ function Detail({
           </div>
         )}
 
-        <h2 className="mb-1 mt-6 text-[11px] font-bold uppercase tracking-[0.18em] text-mut">Alle Einheiten</h2>
+        <h2 className="mb-1 mt-6 text-[13px] font-medium text-mut">Alle Einheiten</h2>
         <ul>
           {h.map(({ date, entry }, i) => (
             <li key={date + i} className="flex items-center gap-3 border-b border-line/70 py-3">
               <div className="w-16 shrink-0">
-                <div className="text-[15px] font-bold">{fmtDate(date)}</div>
+                <div className="text-[15px] font-medium">{fmtDate(date)}</div>
                 <div className="text-[12px] font-semibold text-mut">
                   {new Date(date).toLocaleDateString('de-CH', { weekday: 'short' })}
                 </div>
               </div>
               <div className="min-w-0 flex-1 text-[14px] font-semibold text-mut">{setsText(exerciseId, entry)}</div>
               {metric && (
-                <div className="num shrink-0 text-[26px]">
+                <div className="num shrink-0 text-[20px]">
                   {fmtKg(metric(entry))}
-                  <span className="ml-0.5 font-sans text-xs font-bold text-mut">{unit}</span>
+                  <span className="ml-0.5 font-sans text-xs font-medium text-mut">{unit}</span>
                 </div>
               )}
             </li>

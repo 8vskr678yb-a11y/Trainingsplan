@@ -63,39 +63,39 @@ export function Stepper({ label, value, step, min = 0, format = String, onChange
   }, [value]);
 
   const btn =
-    'grid h-[68px] w-[76px] shrink-0 place-items-center rounded-2xl bg-board-btn text-board-ink active:scale-95 transition-transform';
+    'grid h-16 w-16 shrink-0 place-items-center rounded-full bg-board-btn text-board-ink active:scale-95 transition-transform';
 
   return (
-    <div>
-      <div className="flex h-8 items-center justify-between px-1">
-        <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-board-mut">{label}</span>
-        {extra}
-      </div>
-      <div className="flex items-center gap-2">
-        <button type="button" aria-label={`${label} verringern`} className={btn} {...dec}>
-          <Minus size={34} strokeWidth={2.75} />
-        </button>
-        <div className="relative h-[76px] min-w-0 flex-1 overflow-hidden">
+    <div className="flex items-end gap-3 py-1">
+      <div className="min-w-0 flex-1">
+        <div className="flex h-8 items-center justify-between gap-2">
+          <span className="text-[13px] font-medium text-board-mut">{label}</span>
+          {extra}
+        </div>
+        <div className="relative h-[64px] overflow-hidden">
           <AnimatePresence initial={false} custom={dir} mode="popLayout">
             <motion.div
               key={value}
               custom={dir}
-              initial={{ y: dir * 40, opacity: 0 }}
+              initial={{ y: dir * 30, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={{ y: dir * -40, opacity: 0 }}
+              exit={{ y: dir * -30, opacity: 0 }}
               transition={{ duration: 0.14, ease: 'easeOut' }}
-              className="num absolute inset-0 flex items-center justify-center text-[88px] text-board-ink"
+              className="num absolute inset-0 flex items-end pb-1 text-[60px] text-board-ink"
               aria-live="polite"
             >
               {format(value)}
-              {unit && <span className="mb-2 ml-1 self-end text-[26px] text-board-mut">{unit}</span>}
+              {unit && <span className="mb-1 ml-1 text-[18px] font-medium tracking-normal text-board-mut">{unit}</span>}
             </motion.div>
           </AnimatePresence>
         </div>
-        <button type="button" aria-label={`${label} erhöhen`} className={btn} {...inc}>
-          <Plus size={34} strokeWidth={2.75} />
-        </button>
       </div>
+      <button type="button" aria-label={`${label} verringern`} className={btn} {...dec}>
+        <Minus size={26} strokeWidth={2.25} />
+      </button>
+      <button type="button" aria-label={`${label} erhöhen`} className={btn} {...inc}>
+        <Plus size={26} strokeWidth={2.25} />
+      </button>
     </div>
   );
 }

@@ -89,19 +89,19 @@ export function ExerciseTimer({ name, seconds, sides, sound, vibrate, onDone, on
       role="timer"
     >
       <div className="pt-safe flex items-center justify-between">
-        <span className="truncate text-[15px] font-bold opacity-80">{name}</span>
+        <span className="truncate text-[15px] font-medium opacity-80">{name}</span>
         <button type="button" aria-label="Abbrechen" onClick={onCancel} className="grid h-12 w-12 place-items-center rounded-xl bg-black/20 active:scale-95">
           <X size={24} />
         </button>
       </div>
 
       <div className="flex flex-1 flex-col items-center justify-center">
-        <div className="text-[13px] font-extrabold uppercase tracking-[0.2em] opacity-80">{done ? 'Geschafft' : phase.label}</div>
+        <div className="text-[15px] font-medium opacity-80">{done ? 'Geschafft' : phase.label}</div>
         <motion.div
           key={idx}
           initial={{ scale: 0.9, opacity: 0.4 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="num text-[180px] leading-none"
+          className="num text-[140px] leading-none"
         >
           {done ? <Check size={150} strokeWidth={3} /> : mm ? `${mm}:${ss}` : left}
         </motion.div>
@@ -109,7 +109,7 @@ export function ExerciseTimer({ name, seconds, sides, sound, vibrate, onDone, on
           <div className="h-full rounded-full bg-acc transition-[width] duration-100 ease-linear" style={{ width: `${frac * 100}%` }} />
         </div>
         {sides === 2 && (
-          <div className="mt-3 text-sm font-bold opacity-70">
+          <div className="mt-3 text-sm font-medium opacity-70">
             {seconds} Sek pro Seite
           </div>
         )}
@@ -123,7 +123,7 @@ export function ExerciseTimer({ name, seconds, sides, sound, vibrate, onDone, on
             doneRef.current = () => {};
             onDone();
           }}
-          className="flex h-[72px] w-full items-center justify-center gap-2 rounded-2xl bg-acc text-xl font-extrabold text-acc-ink active:scale-[0.98]"
+          className="flex h-[72px] w-full items-center justify-center gap-2 rounded-xl bg-acc text-xl font-semibold text-acc-ink active:scale-[0.98]"
         >
           <Check size={26} strokeWidth={3} /> Fertig, Satz abhaken
         </button>

@@ -174,15 +174,14 @@ export function Workout({ active }: { active: ActiveWorkout }) {
             <X size={24} />
           </button>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[15px] font-bold">{workout.name}</div>
+            <div className="truncate text-[15px] font-medium">{workout.name}</div>
             <div className="text-xs font-semibold text-mut">
               {active.workoutId === 'legs' ? `Phase ${active.phase} · ` : ''}
               {doneCount} von {items.length} Übungen
             </div>
           </div>
-          <div className="num text-[34px]">
-            {idx + 1}
-            <span className="text-mut">/{items.length}</span>
+          <div className="num text-[17px] text-mut">
+            {idx + 1} / {items.length}
           </div>
         </div>
         <div className="mt-3 flex gap-1" aria-hidden>
@@ -192,7 +191,7 @@ export function Workout({ active }: { active: ActiveWorkout }) {
               type="button"
               tabIndex={-1}
               onClick={() => go(i)}
-              className={`h-1.5 flex-1 rounded-full transition-colors ${
+              className={`h-[3px] flex-1 rounded-full transition-colors ${
                 e.sets.every((s) => s.done) ? 'bg-acc' : i === idx ? 'bg-ink' : 'bg-surface-2'
               }`}
             />
@@ -223,12 +222,12 @@ export function Workout({ active }: { active: ActiveWorkout }) {
             className="absolute inset-0 flex flex-col overflow-y-auto px-4 pb-3 pt-3"
           >
             {section && (
-              <div className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-acc">{section}</div>
+              <div className="mb-1 text-[13px] font-medium text-acc">{section}</div>
             )}
-            <h1 className="text-[28px] font-extrabold leading-[1.1] tracking-tight">
+            <h1 className="text-[28px] font-semibold leading-[1.1] tracking-tight">
               {exercise.name}
               {item.isNew && (
-                <span className="ml-2 inline-block -translate-y-1 rounded-md bg-ok/15 px-1.5 py-0.5 align-middle text-[11px] font-bold tracking-wider text-ok">
+                <span className="ml-2 inline-block -translate-y-1 rounded-md bg-ok/15 px-1.5 py-0.5 align-middle text-[11px] font-medium text-ok">
                   NEU
                 </span>
               )}
@@ -255,11 +254,11 @@ export function Workout({ active }: { active: ActiveWorkout }) {
               <motion.div
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-3 flex items-center gap-2.5 rounded-2xl border-2 border-acc/70 bg-acc/10 py-1.5 pl-3 pr-1.5"
+                className="mt-3 flex items-center gap-2.5 rounded-xl border-2 border-acc/70 bg-acc/10 py-1.5 pl-3 pr-1.5"
               >
                 <TrendingUp className="shrink-0 text-acc" size={22} strokeWidth={2.75} />
                 <div className="min-w-0 flex-1 text-[13px] leading-tight">
-                  <div className="font-extrabold text-acc">Gewicht erhöhen?</div>
+                  <div className="font-semibold text-acc">Gewicht erhöhen?</div>
                   <div className="text-mut">2× in Folge alle Wdh. geschafft</div>
                 </div>
                 <button
@@ -273,10 +272,11 @@ export function Workout({ active }: { active: ActiveWorkout }) {
             )}
 
             {/* Anzeigetafel */}
-            <div className="mt-3 rounded-[26px] bg-board p-2.5">
+            <div className="mt-3">
               {hasWeight && (
                 <Stepper
-                  label="Kilo"
+                  label="Gewicht"
+                  unit="kg"
                   value={cur.weight ?? 0}
                   step={step}
                   format={fmtKg}
@@ -290,7 +290,7 @@ export function Workout({ active }: { active: ActiveWorkout }) {
                           onClick={() =>
                             updateSettings({ stepByExercise: { ...settings.stepByExercise, [item.exerciseId]: s } })
                           }
-                          className={`num h-8 min-w-12 rounded-lg px-2 text-[17px] ${
+                          className={`num h-8 min-w-11 rounded-lg px-1.5 text-[14px] ${
                             s === step ? 'bg-board-ink text-board' : 'text-board-mut'
                           }`}
                         >
@@ -301,7 +301,7 @@ export function Workout({ active }: { active: ActiveWorkout }) {
                   }
                 />
               )}
-              {hasWeight && hasReps && <div className="mx-2 my-2 h-px bg-board-ink/15" />}
+              {hasWeight && hasReps && <div className="my-2 h-px bg-line" />}
               {hasReps && (
                 <Stepper label="Wiederholungen" value={cur.reps ?? 0} step={1} onChange={(reps) => updateCur({ reps })} />
               )}
@@ -313,13 +313,13 @@ export function Workout({ active }: { active: ActiveWorkout }) {
                     step={5}
                     min={5}
                     onChange={(seconds) => updateCur({ seconds })}
-                    extra={<span className="text-[12px] font-bold text-board-mut">Plan: {item.repsLabel}</span>}
+                    extra={<span className="text-[12px] font-medium text-board-mut">Plan: {item.repsLabel}</span>}
                   />
                   {!cur.done && (
                     <button
                       type="button"
                       onClick={completeSet}
-                      className="mx-auto mt-1 block h-10 rounded-lg px-3 text-[13px] font-bold text-board-mut underline underline-offset-4"
+                      className="mx-auto mt-1 block h-10 rounded-lg px-3 text-[13px] font-medium text-board-mut underline underline-offset-4"
                     >
                       Ohne Timer abhaken
                     </button>
@@ -328,10 +328,10 @@ export function Workout({ active }: { active: ActiveWorkout }) {
               )}
               {!hasWeight && !hasReps && !isTime && (
                 <div className="flex flex-col items-center py-4">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-board-mut">
+                  <span className="text-[13px] font-medium text-board-mut">
                     {exercise.kind === 'time' ? 'Dauer' : 'Vorgabe'}
                   </span>
-                  <span className="num mt-1 text-center text-[64px] text-board-ink">{item.repsLabel}</span>
+                  <span className="num mt-1 text-center text-[40px] text-board-ink">{item.repsLabel}</span>
                 </div>
               )}
             </div>
@@ -353,23 +353,22 @@ export function Workout({ active }: { active: ActiveWorkout }) {
               transition={{ duration: 0.22 }}
               aria-pressed={s.done}
               aria-label={`Satz ${i + 1}${s.done ? ', erledigt' : ''}`}
-              className={`relative flex h-[56px] flex-col items-center justify-center rounded-2xl border-2 transition-colors ${
+              className={`relative flex h-[56px] flex-col items-center justify-center rounded-xl border-2 transition-colors ${
                 s.done
-                  ? `border-acc bg-acc text-acc-ink ${i === sel ? 'ring-2 ring-ink ring-offset-2 ring-offset-bg' : ''}`
+                  ? `bg-surface text-ink ${i === sel ? 'border-ink' : 'border-transparent'}`
                   : i === sel
-                    ? 'border-ink bg-surface-2 text-ink'
+                    ? 'border-ink bg-transparent text-ink'
                     : 'border-transparent bg-surface text-mut'
               }`}
             >
               {s.done ? (
                 <>
-                  <Check size={22} strokeWidth={3.5} />
-                  <span className="num text-[17px]">{setText(s, hasWeight, hasReps)}</span>
+                  <Check size={16} strokeWidth={3} className="text-ok" />
+                  <span className="num text-[15px]">{setText(s, hasWeight, hasReps)}</span>
                 </>
               ) : (
                 <>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.15em]">Satz</span>
-                  <span className="num text-[30px]">{i + 1}</span>
+                  <span className="text-[15px] font-medium">Satz {i + 1}</span>
                 </>
               )}
             </motion.button>
@@ -381,7 +380,7 @@ export function Workout({ active }: { active: ActiveWorkout }) {
             aria-label="Vorherige Übung"
             disabled={idx === 0}
             onClick={() => go(idx - 1)}
-            className="grid h-[76px] w-16 shrink-0 place-items-center rounded-2xl bg-surface text-ink active:scale-95 disabled:opacity-30"
+            className="grid h-[64px] w-16 shrink-0 place-items-center rounded-xl bg-surface text-ink active:scale-95 disabled:opacity-30"
           >
             <ChevronLeft size={30} strokeWidth={2.75} />
           </button>
@@ -389,7 +388,7 @@ export function Workout({ active }: { active: ActiveWorkout }) {
             type="button"
             onClick={primary}
             whileTap={{ scale: 0.97 }}
-            className={`flex h-[76px] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl text-[21px] font-extrabold ${
+            className={`flex h-[64px] min-w-0 flex-1 items-center justify-center gap-2 rounded-xl text-[18px] font-semibold ${
               cur.done && !allDone ? 'bg-surface-2 text-ink' : 'bg-acc text-acc-ink'
             }`}
           >
@@ -400,7 +399,7 @@ export function Workout({ active }: { active: ActiveWorkout }) {
             aria-label="Nächste Übung"
             disabled={isLast}
             onClick={() => go(idx + 1)}
-            className="grid h-[76px] w-16 shrink-0 place-items-center rounded-2xl bg-surface text-ink active:scale-95 disabled:opacity-30"
+            className="grid h-[64px] w-16 shrink-0 place-items-center rounded-xl bg-surface text-ink active:scale-95 disabled:opacity-30"
           >
             <ChevronRight size={30} strokeWidth={2.75} />
           </button>
@@ -467,7 +466,7 @@ function ExitSheet({ onClose, onSummary }: { onClose: () => void; onSummary: () 
   const [confirm, setConfirm] = useState(false);
   return (
     <Sheet onClose={onClose}>
-      <h2 className="mb-4 text-xl font-extrabold">Training beenden?</h2>
+      <h2 className="mb-4 text-xl font-semibold">Training beenden?</h2>
       <div className="grid gap-2">
         <button
           type="button"
@@ -503,20 +502,20 @@ function Summary({ active, onBack }: { active: ActiveWorkout; onBack: () => void
 
   const stat = (value: string, label: string) => (
     <div className="flex flex-col">
-      <span className="num text-[52px] text-ink">{value}</span>
-      <span className="text-xs font-bold uppercase tracking-[0.15em] text-mut">{label}</span>
+      <span className="num text-[40px] text-ink">{value}</span>
+      <span className="text-[13px] font-medium text-mut">{label}</span>
     </div>
   );
 
   return (
     <Sheet onClose={onBack}>
-      <h2 className="text-xl font-extrabold">{plan.workouts[active.workoutId].name} abschliessen</h2>
+      <h2 className="text-xl font-semibold">{plan.workouts[active.workoutId].name} abschliessen</h2>
       <div className="my-5 grid grid-cols-3 gap-3">
         {stat(`${done.length}/${all.length}`, 'Sätze')}
         {stat(String(minutes), 'Minuten')}
         {stat(volume >= 1000 ? `${(volume / 1000).toFixed(1).replace('.', ',')}t` : String(Math.round(volume)), 'Volumen kg')}
       </div>
-      <ul className="mb-4 max-h-[34vh] overflow-y-auto rounded-2xl bg-bg/50">
+      <ul className="mb-4 max-h-[34vh] overflow-y-auto rounded-xl bg-bg/50">
         {items.map(({ name }, i) => {
           const sets = active.entries[i].sets;
           const n = sets.filter((s) => s.done).length;

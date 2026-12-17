@@ -1,22 +1,22 @@
 @import 'tailwindcss';
 
-/* Farben: tiefes Marineblau, kräftiges Blau für die Anzeigetafel, Eisblau als Akzent */
+/* Farben: Graphit. Fast einfarbig, Farbe nur wo sie etwas bedeutet. */
 :root {
-  --bg: #040b1f;
-  --surface: #0a1838;
-  --surface-2: #10224d;
-  --line: #1a3166;
-  --ink: #eef3ff;
-  --mut: #8b9fcc;
-  --acc: #a6d0ff;
-  --acc-ink: #06122e;
-  --board: #1446e6;
-  --board-ink: #ffffff;
-  --board-mut: #b9cbff;
-  --board-btn: #0e35b8;
-  --vb: #5ad6b0;
-  --game: #ff5470;
-  --ok: #3ddc97;
+  --bg: #121212;
+  --surface: #1c1c1c;
+  --surface-2: #262626;
+  --line: #242424;
+  --ink: #ececec;
+  --mut: #8b8b8b;
+  --acc: #ececec;
+  --acc-ink: #121212;
+  --board: #121212;
+  --board-ink: #ececec;
+  --board-mut: #8b8b8b;
+  --board-btn: #242424;
+  --vb: #8b8b8b;
+  --game: #e0796b;
+  --ok: #6cc391;
   color-scheme: dark;
 }
 
@@ -36,8 +36,8 @@
   --color-vb: var(--vb);
   --color-game: var(--game);
   --color-ok: var(--ok);
-  --font-num: 'Barlow Condensed', 'Oswald', sans-serif;
-  --font-sans: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+  --font-num: 'Inter Variable', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
 }
 
 html,
@@ -83,10 +83,10 @@ button:focus-visible {
 
 .num {
   font-family: var(--font-num);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  line-height: 0.9;
-  letter-spacing: -0.01em;
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
 .pt-safe {

@@ -38,7 +38,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
       transition={{ type: 'spring', stiffness: 480, damping: 44 }}
     >
       <header className="pt-safe flex shrink-0 items-center justify-between px-4">
-        <h1 className="num mt-2 text-[44px] uppercase">Einstellungen</h1>
+        <h1 className="mt-2 text-[28px] font-semibold tracking-tight">Einstellungen</h1>
         <button
           type="button"
           aria-label="Schliessen"
@@ -57,7 +57,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
             className="flex min-h-[68px] w-full items-center justify-between gap-3 border-b border-line/70 px-1 py-2 text-left active:bg-surface/60"
           >
             <div>
-              <div className="text-[16px] font-bold">Übungen und Wochenplan bearbeiten</div>
+              <div className="text-[16px] font-medium">Übungen und Wochenplan bearbeiten</div>
               <div className="text-[12px] font-medium text-mut">
                 {isCustomPlan(plan) ? 'Eigener Plan' : 'Originalplan aus trainingsplan.html'}
               </div>
@@ -78,7 +78,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
               <RoundBtn label="Kürzer" onClick={() => updateSettings({ restSeconds: Math.max(30, settings.restSeconds - 15) })}>
                 <Minus size={22} strokeWidth={2.75} />
               </RoundBtn>
-              <span className="num w-[72px] text-center text-[34px]">{fmtTime(settings.restSeconds)}</span>
+              <span className="num w-[72px] text-center text-[24px]">{fmtTime(settings.restSeconds)}</span>
               <RoundBtn label="Länger" onClick={() => updateSettings({ restSeconds: Math.min(300, settings.restSeconds + 15) })}>
                 <Plus size={22} strokeWidth={2.75} />
               </RoundBtn>
@@ -108,7 +108,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
               type="date"
               value={settings.phaseStart ?? ''}
               onChange={(e) => updateSettings({ phaseStart: e.target.value || undefined })}
-              className="h-12 rounded-xl border border-line bg-surface-2 px-3 text-[15px] font-bold text-ink [color-scheme:dark]"
+              className="h-12 rounded-xl border border-line bg-surface-2 px-3 text-[15px] font-medium text-ink [color-scheme:dark]"
             />
           </Row>
           <Row label="Phase" hint="Woche 1–3: Phase 1 · 4–7: Phase 2 · ab 8: Phase 3">
@@ -170,7 +170,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 role="status"
-                className={`mt-3 px-1 text-sm font-bold ${msg.err ? 'text-game' : 'text-acc'}`}
+                className={`mt-3 px-1 text-sm font-medium ${msg.err ? 'text-game' : 'text-acc'}`}
               >
                 {msg.text}
               </motion.p>
@@ -187,7 +187,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
               return (
                 <li key={s.id} className="flex min-h-[60px] items-center gap-3 border-b border-line/70 py-1.5">
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[15px] font-bold">{plan.workouts[s.workoutId]?.name ?? s.workoutId}</div>
+                    <div className="truncate text-[15px] font-medium">{plan.workouts[s.workoutId]?.name ?? s.workoutId}</div>
                     <div className="text-[13px] font-semibold text-mut">
                       {fmtDay(s.date)} · {sets} {sets === 1 ? 'Satz' : 'Sätze'}
                     </div>
@@ -204,7 +204,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
                       await db.sessions.delete(s.id);
                       setConfirmDel(null);
                     }}
-                    className={`flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-bold transition-colors ${
+                    className={`flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-medium transition-colors ${
                       armed ? 'bg-game text-white' : 'text-mut'
                     }`}
                   >
@@ -229,7 +229,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
       <AnimatePresence>
         {pending && (
           <Sheet key="import" onClose={() => setPending(null)}>
-            <h2 className="text-xl font-extrabold">Sicherung importieren</h2>
+            <h2 className="text-xl font-semibold">Sicherung importieren</h2>
             <p className="mb-4 mt-1 text-[14px] text-mut">
               {pending.sessions.length} {pending.sessions.length === 1 ? 'Training' : 'Trainings'} vom {fmtDay(pending.exportedAt)}. Auf dem Gerät sind {sessions.length}.
             </p>
@@ -274,7 +274,7 @@ export function Settings({ onClose }: { onClose: () => void }) {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-7">
-      <h2 className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.18em] text-mut">{title}</h2>
+      <h2 className="mb-2 px-1 text-[13px] font-medium text-mut">{title}</h2>
       {children}
     </section>
   );
@@ -284,7 +284,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   return (
     <div className="flex min-h-[68px] items-center justify-between gap-3 border-b border-line/70 px-1 py-2">
       <div className="min-w-0">
-        <div className="text-[16px] font-bold">{label}</div>
+        <div className="text-[16px] font-medium">{label}</div>
         {hint && <div className="text-[12px] font-medium leading-snug text-mut">{hint}</div>}
       </div>
       <div className="shrink-0">{children}</div>
@@ -335,7 +335,7 @@ function Segmented<T extends number>({
           type="button"
           aria-pressed={o.v === value}
           onClick={() => onChange(o.v)}
-          className={`num h-11 min-w-11 rounded-lg px-2.5 text-[19px] ${o.v === value ? 'bg-acc text-acc-ink' : 'text-mut'}`}
+          className={`num h-11 min-w-11 rounded-lg px-2.5 text-[16px] ${o.v === value ? 'bg-acc text-acc-ink' : 'text-mut'}`}
         >
           {o.label}
         </button>
