@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiefgang</title>
+<meta name="claude:search" content="Tiefgang ist ein tägliches Quiz, bei dem seltene Antworten mehr Punkte bringen. Man beantwortet sieben offene Fragen mit je 25 Sekunden Luft, und ein gelbes U-Boot taucht mit jeder seltenen Antwort tiefer in einen dunklen Ozean. Ein Rarity-Trivia-Spiel ähnlich Pointless mit Teilen-Karte, Streak und Übungsmodus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#eaf7fb;--soft:#a9cfdc;--sun:#ffc83d;--coral:#ff7a59;--glass:rgba(4,30,50,.62);--line:rgba(169,207,220,.22);--d:0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;
+ background:linear-gradient(#1b8fb0 0%,#0d5f86 18%,#073b5e 40%,#04203a 65%,#020c19 85%,#01050c 100%) 0 calc(var(--d)*100%)/100% 400% no-repeat #01050c;
+ transition:background-position 1.6s ease}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;gap:12px;padding:12px 0;max-width:1100px;width:100%;margin:0 auto}
+header h1{font-size:28px;display:flex;align-items:center;gap:8px}
+header h1 svg{width:40px;height:26px}
+header .day{color:var(--soft);font-weight:600}
+header nav{margin-left:auto;display:flex;gap:8px}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;font-weight:600}
+.ghost:hover{background:rgba(255,255,255,.06)}
+main{display:grid;grid-template-columns:72px minmax(0,1fr);gap:clamp(12px,3vw,32px);max-width:1100px;width:100%;margin:0 auto;padding-bottom:16px;min-height:0}
+.gauge{position:relative;border-right:1px solid var(--line);margin:8px 0}
+.gauge .tick{position:absolute;left:0;right:12px;border-top:1px dashed var(--line);font-size:13px;color:var(--soft);text-align:right;padding-top:2px}
+.gauge .sub{position:absolute;left:-4px;width:64px;transition:top 1.6s cubic-bezier(.4,1.4,.6,1);transform:translateY(-50%)}
+.gauge .sub svg{width:64px;height:40px;display:block}
+.stage{position:relative;overflow-y:auto;padding:8px 2px 24px}
+.rays{position:fixed;inset:0 0 auto 0;height:60vh;pointer-events:none;opacity:calc(1 - var(--d)*2.2);transition:opacity 1.6s}
+.bubbles span{position:fixed;bottom:-20px;width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(220,245,255,.45);animation:rise 9s linear infinite;pointer-events:none}
+@keyframes rise{to{transform:translateY(-110vh)}}
+@media (prefers-reduced-motion:reduce){.bubbles{display:none}body,.gauge .sub,.rays{transition:none}}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px);max-width:720px;margin:0 auto;position:relative;backdrop-filter:blur(6px)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.hero svg{width:100%;height:auto}
+.hero h2{font-size:clamp(34px,5vw,50px)}
+.lead{color:var(--soft);font-size:17px;margin:10px 0 0}
+.go{background:var(--sun);color:#2a1a00;border:0;border-radius:14px;min-height:52px;padding:0 26px;font-weight:800;font-size:18px;box-shadow:0 4px 0 #c98f10}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 #c98f10}
+.go.alt{background:transparent;color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.tiers{display:grid;gap:6px;margin-top:22px}
+.tier{display:grid;grid-template-columns:112px minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:15px}
+.tier b{font-weight:800}
+.tier i{display:block;height:10px;border-radius:6px}
+.tier em{font-style:normal;text-align:right;font-weight:800}
+.note{font-size:13px;color:var(--soft);margin-top:16px}
+.qhead{display:flex;justify-content:space-between;color:var(--soft);font-weight:600;font-size:15px}
+.q{font-size:clamp(28px,4.4vw,44px);margin:12px 0 18px}
+.air{height:14px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid var(--line)}
+.air i{display:block;height:100%;background:linear-gradient(90deg,#5ee0f2,#bff6ff);border-radius:8px}
+.air.low i{background:linear-gradient(90deg,var(--coral),#ffb199)}
+.airlbl{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin:6px 0 18px}
+form{display:flex;gap:10px}
+form input{flex:1;font:inherit;font-size:20px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);min-height:52px}
+form input:disabled{opacity:.5}
+.fb{min-height:52px;margin-top:12px;font-weight:600}
+.fb .bad{color:#ffb199}
+.fb .ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fb button{min-height:40px}
+.count{font-family:"Baloo 2";font-size:64px;text-align:center;color:var(--sun);height:0;overflow:visible;position:relative;top:-6px}
+.badge{display:inline-block;padding:4px 14px;border-radius:999px;font-weight:800;color:#06131c}
+.big{font-size:clamp(38px,6vw,58px);margin:10px 0 4px}
+.bars{display:grid;gap:6px;margin:18px 0}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .t{height:22px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:6px;background:#4fa9c4}
+.bar.me{font-weight:800}.bar.me .t i{background:var(--sun)}
+.bar em{font-style:normal;text-align:right;color:var(--soft)}
+.rare{color:var(--soft);font-size:15px}
+.rare b{color:var(--ink)}
+.share{font-size:26px;letter-spacing:2px;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.stats div{background:rgba(255,255,255,.05);border-radius:14px;padding:12px}
+.stats b{display:block;font-family:"Baloo 2";font-size:30px;color:var(--sun);line-height:1.1}
+.stats span{font-size:13px;color:var(--soft)}
+textarea{width:100%;font:inherit;background:rgba(0,0,0,.3);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+@media(max-width:640px){main{grid-template-columns:44px minmax(0,1fr)}.gauge .tick{font-size:0}.gauge .sub{left:-10px;width:48px}.gauge .sub svg{width:48px;height:30px}.hero{grid-template-columns:1fr}.hero svg{max-height:150px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}header .day{display:none}form{flex-direction:column}.tier{grid-template-columns:96px minmax(0,1fr) 40px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="sub" viewBox="0 0 64 40">
+  <ellipse cx="6" cy="24" rx="3" ry="8" fill="#c9962a"/><rect x="6" y="22" width="6" height="4" fill="#c9962a"/>
+  <rect x="26" y="6" width="14" height="10" rx="3" fill="#ffb627"/><path d="M36 6V1h6" stroke="#c9962a" stroke-width="2" fill="none"/>
+  <ellipse cx="35" cy="25" rx="25" ry="12" fill="#ffc83d"/>
+  <path d="M10 27Q35 45 60 27Q58 37 35 37Q14 37 10 27Z" fill="#d99a1c"/>
+  <ellipse cx="31" cy="17" rx="13" ry="2.6" fill="#ffe59a"/>
+  <circle cx="46" cy="24" r="6" fill="#1f4f6c" stroke="#b98420" stroke-width="2"/><circle cx="44" cy="22" r="2" fill="#c8f2ff"/>
+  <circle cx="30" cy="25" r="4" fill="#1f4f6c" stroke="#b98420" stroke-width="2"/><circle cx="29" cy="24" r="1.3" fill="#c8f2ff"/>
+ </symbol>
+ <symbol id="fish" viewBox="0 0 40 20"><path d="M2 10Q14 0 28 6L38 1L35 10L38 19L28 14Q14 20 2 10Z"/><circle cx="9" cy="9" r="1.4" fill="#02121f"/></symbol>
+</svg>
+<svg class="rays" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+ <defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f6ff" stop-opacity=".22"/><stop offset="1" stop-color="#d9f6ff" stop-opacity="0"/></linearGradient></defs>
+ <path d="M18 0h6L14 60H2Z M44 0h5L50 60H36Z M70 0h7L92 60H74Z" fill="url(#rg)"/>
+</svg>
+<div class="bubbles" aria-hidden="true"><span style="left:12%;animation-delay:0s"></span><span style="left:34%;animation-delay:3s;width:6px;height:6px"></span><span style="left:63%;animation-delay:5s"></span><span style="left:88%;animation-delay:1.5s;width:7px;height:7px"></span></div>
+
+<div class="app">
+ <header>
+  <h1><svg aria-hidden="true"><use href="#sub"/></svg>Tiefgang</h1>
+  <span class="day" id="dayLbl"></span>
+  <nav><button class="ghost" id="homeBtn">Start</button><button class="ghost" id="statsBtn">Statistik</button></nav>
+ </header>
+ <main>
+  <div class="gauge" id="gauge" aria-label="Tiefenmesser"></div>
+  <div class="stage" id="stage"></div>
+ </main>
+</div>
+
+<script>
+{
+const RAW=[
+["Nenne ein Land in Europa.","Deutschland/BRD=19;Frankreich=13;Italien=11;Spanien=9;Österreich=7;Schweiz=6;Vereinigtes Königreich/Großbritannien/UK/England=5;Niederlande/Holland=3.5;Polen=3;Portugal=3;Griechenland=3;Schweden=2.5;Norwegen=2.2;Dänemark=2;Belgien=1.8;Finnland=1.2;Irland=1.2;Tschechien/Tschechische Republik=1.1;Ungarn=1;Kroatien=1;Ukraine=0.9;Russland=0.8;Island=0.7;Rumänien=0.6;Luxemburg=0.6;Liechtenstein=0.4;Monaco=0.4;Bulgarien=0.4;Slowakei=0.35;Slowenien=0.35;Serbien=0.35;Türkei=0.3;Litauen;Lettland;Estland;Albanien;Bosnien und Herzegowina/Bosnien;Nordmazedonien/Mazedonien;Montenegro;Moldau/Moldawien/Republik Moldau;Belarus/Weißrussland;Andorra;San Marino;Vatikanstadt/Vatikan;Malta;Zypern;Kosovo"],
+["Nenne ein Tier, das im Meer lebt.","Hai/Haifisch=16;Wal=13;Delfin/Delphin=11;Qualle=6;Krake/Oktopus=5;Seestern=4;Schildkröte/Meeresschildkröte=3.5;Robbe/Seehund=3;Krabbe=3;Seepferdchen=2.5;Orca/Schwertwal=2.2;Hummer=2;Tintenfisch/Kalmar=2;Blauwal=2;Rochen/Mantarochen=1.8;Muschel=1.5;Clownfisch=1.2;Buckelwal=1;Garnele/Shrimp=1;Thunfisch=1;Pinguin=0.8;Hering=0.6;Seeigel=0.6;Seelöwe=0.6;Narwal=0.5;Koralle=0.5;Pottwal=0.4;Kabeljau/Dorsch=0.4;Seegurke=0.4;Walross=0.4;Seeanemone=0.3;Krill=0.3;Muräne=0.3;Anglerfisch=0.3;Schwertfisch=0.3;Barrakuda;Makrele;Sardine;Seeotter;Seekuh/Dugong;Scholle/Flunder;Kugelfisch;Pfeilschwanzkrebs;Einsiedlerkrebs;Hammerhai;Walhai;Belugawal/Beluga;Fangschreckenkrebs;Riesenkalmar"],
+["Nenne eine Obstsorte.","Apfel=22;Banane=15;Erdbeere=8;Birne=7;Orange/Apfelsine=6;Kirsche=5;Kiwi=3.5;Ananas=3.5;Mango=3;Weintraube/Traube=3;Melone/Wassermelone=2.5;Pfirsich=2;Himbeere=1.5;Pflaume/Zwetschge/Zwetschke=1.5;Zitrone=1.5;Mandarine=1;Heidelbeere/Blaubeere=1;Aprikose/Marille=0.8;Granatapfel=0.6;Brombeere=0.5;Papaya=0.4;Maracuja/Passionsfrucht=0.4;Nektarine=0.4;Litschi/Lychee=0.3;Feige=0.3;Johannisbeere/Ribisel=0.3;Grapefruit=0.3;Kokosnuss=0.3;Avocado=0.3;Stachelbeere;Quitte;Kaki;Drachenfrucht/Pitaya;Physalis;Sternfrucht/Karambole;Mirabelle;Holunderbeere/Holunder;Cranberry/Moosbeere;Guave;Durian;Rambutan;Limette;Clementine;Kumquat;Jackfrucht;Pomelo"],
+["Nenne eine Stadt in Deutschland.","Berlin=20;München=12;Hamburg=11;Köln=7;Frankfurt/Frankfurt am Main=5;Stuttgart=4;Düsseldorf=3;Dresden=3;Leipzig=2.5;Hannover=2;Nürnberg=2;Bremen=2;Dortmund=1.5;Essen=1;Bonn=1;Heidelberg=0.8;Freiburg=0.7;Münster=0.6;Kiel=0.6;Rostock=0.5;Augsburg=0.5;Mainz=0.5;Potsdam=0.5;Regensburg=0.4;Erfurt=0.4;Aachen=0.4;Lübeck=0.4;Karlsruhe=0.4;Mannheim=0.4;Würzburg=0.3;Magdeburg=0.3;Wiesbaden=0.3;Saarbrücken=0.3;Kassel=0.3;Bielefeld=0.3;Schwerin;Göttingen;Ulm;Konstanz;Passau;Bamberg;Trier;Jena;Weimar;Görlitz;Flensburg;Oldenburg;Osnabrück;Halle;Chemnitz;Cottbus;Ingolstadt;Wolfsburg;Bochum;Duisburg;Gelsenkirchen;Wuppertal;Braunschweig;Koblenz;Erlangen;Tübingen;Lüneburg;Stralsund;Garmisch-Partenkirchen"],
+["Nenne ein Musikinstrument.","Gitarre/E-Gitarre=20;Klavier/Piano=17;Geige/Violine=9;Schlagzeug=8;Flöte=5;Trompete=5;Blockflöte=3;Saxophon/Saxofon=3;Bass/Bassgitarre/E-Bass=2;Cello/Violoncello=2;Harfe=1.5;Klarinette=1.2;Posaune=1;Akkordeon/Ziehharmonika=1;Querflöte=1;Mundharmonika=0.8;Ukulele=0.8;Orgel=0.8;Trommel=0.8;Triangel=0.6;Keyboard/Synthesizer=0.6;Tuba=0.5;Kontrabass=0.4;Xylophon/Xylofon=0.4;Banjo=0.3;Waldhorn/Horn=0.3;Oboe=0.3;Fagott=0.2;Bratsche/Viola=0.2;Pauke=0.2;Didgeridoo;Dudelsack;Sitar;Mandoline;Zither;Hackbrett;Theremin;Cajon;Kalimba;Glockenspiel;Marimba;Tamburin;Kastagnetten;Cembalo;Panflöte;Bongo;Djembe;Laute;Harmonium;Steeldrum/Steel Drum"],
+["Nenne eine Sportart mit Ball.","Fußball=35;Basketball=12;Tennis=10;Volleyball=8;Handball=7;Golf=3;Tischtennis/Ping Pong=3;Baseball=2;American Football/Football=2;Rugby=1.5;Hockey/Feldhockey=1;Billard=1;Bowling/Kegeln=1;Wasserball=0.8;Beachvolleyball=0.8;Völkerball=0.7;Cricket=0.6;Squash=0.6;Polo=0.3;Lacrosse=0.3;Faustball=0.3;Softball=0.2;Futsal=0.2;Prellball;Korbball;Netball;Boule/Petanque/Boccia;Krocket/Croquet;Sepak Takraw;Padel/Padel-Tennis;Racquetball;Hurling;Gaelic Football;Floorball/Unihockey;Teqball;Pickleball;Snooker;Minigolf;Torball/Goalball"],
+["Nenne ein chemisches Element.","Sauerstoff/O=20;Wasserstoff/H=13;Kohlenstoff/C=8;Gold/Au=8;Eisen/Fe=6;Stickstoff/N=5;Helium/He=4;Silber/Ag=4;Kupfer/Cu=3;Natrium/Na=2.5;Uran=2;Chlor=1.5;Calcium/Kalzium=1.2;Aluminium=1.2;Blei=1.2;Quecksilber=1;Zink=0.8;Magnesium=0.8;Kalium=0.8;Lithium=0.8;Neon=0.7;Schwefel=0.7;Platin=0.6;Plutonium=0.6;Phosphor=0.5;Silicium/Silizium=0.5;Titan=0.5;Nickel=0.4;Zinn=0.4;Fluor=0.4;Argon=0.4;Iod/Jod=0.3;Radium=0.3;Chrom=0.3;Cobalt/Kobalt=0.25;Mangan=0.2;Wolfram=0.2;Beryllium;Bor;Scandium;Vanadium;Gallium;Germanium;Arsen;Selen;Brom;Krypton;Rubidium;Strontium;Yttrium;Zirconium/Zirkonium;Niob;Molybdän;Technetium;Ruthenium;Rhodium;Palladium;Cadmium;Indium;Antimon;Tellur;Xenon;Caesium/Cäsium;Barium;Lanthan;Cer;Neodym;Europium;Gadolinium;Hafnium;Tantal;Rhenium;Osmium;Iridium;Thallium;Bismut/Wismut;Polonium;Astat;Radon;Francium;Thorium;Americium;Einsteinium;Nobelium;Oganesson"],
+["Nenne ein Gemüse.","Karotte/Möhre/Rübli/Mohrrübe=16;Gurke=10;Tomate/Paradeiser=10;Brokkoli/Broccoli=8;Paprika=7;Kartoffel/Erdapfel=5;Zucchini=4;Salat/Kopfsalat=4;Blumenkohl/Karfiol=3;Zwiebel=3;Spinat=3;Erbse=2;Aubergine/Melanzani=2;Kürbis=1.5;Mais=1.5;Spargel=1.2;Kohl/Weißkohl/Kraut=1.2;Rosenkohl/Kohlsprossen=1;Bohne/Grüne Bohne/Fisole=1;Lauch/Porree=0.8;Sellerie=0.6;Radieschen=0.6;Kohlrabi=0.6;Rote Bete/Rote Beete/Rote Rübe=0.5;Grünkohl=0.4;Fenchel=0.4;Knoblauch=0.4;Rotkohl/Blaukraut/Rotkraut=0.3;Süßkartoffel=0.3;Artischocke=0.3;Mangold=0.2;Pastinake=0.2;Schwarzwurzel;Rucola/Rauke;Chicorée;Okra;Topinambur;Wirsing;Steckrübe;Petersilienwurzel;Pak Choi;Bambussprossen;Rhabarber;Ingwer;Linse;Kichererbse;Edamame;Romanesco;Chinakohl;Meerrettich/Kren;Rettich;Schalotte;Frühlingszwiebel;Feldsalat/Vogerlsalat"],
+["Nenne einen Beruf.","Lehrer/Lehrerin=12;Arzt/Ärztin/Doktor=11;Polizist/Polizistin=7;Feuerwehrmann/Feuerwehrfrau=5;Bäcker/Bäckerin=4;Koch/Köchin=3;Pilot/Pilotin=3;Ingenieur/Ingenieurin=2.5;Pfleger/Krankenpfleger/Krankenschwester/Pflegekraft=2.5;Anwalt/Rechtsanwalt/Anwältin=2.5;Friseur/Friseurin/Frisör=2;Programmierer/Softwareentwickler/Entwickler=2;Tischler/Schreiner=1.5;Elektriker=1.5;Mechaniker/Mechatroniker/Kfz-Mechaniker=1.5;Verkäufer/Verkäuferin=1.5;Maurer=1;Architekt=1;Tierarzt/Tierärztin=1;Zahnarzt=0.8;Landwirt/Bauer=0.8;Busfahrer=0.6;Gärtner=0.6;Metzger/Fleischer/Fleischhauer=0.6;Postbote/Briefträger=0.6;Journalist=0.5;Maler=0.5;Installateur/Klempner=0.5;Richter=0.4;Astronaut=0.4;Schauspieler=0.4;Kellner=0.4;Apotheker=0.4;Sänger=0.3;Steuerberater=0.3;Dachdecker=0.3;Fotograf=0.3;Bibliothekar;Schornsteinfeger/Rauchfangkehrer;Hebamme;Optiker;Uhrmacher;Goldschmied;Imker;Förster;Fischer;Schmied;Bestatter;Notar;Dolmetscher/Übersetzer;Sommelier;Glaser;Zimmermann;Hufschmied;Archäologe;Dirigent;Pfarrer/Priester;Psychologe;Physiotherapeut;Logopäde;Barista;Tätowierer"],
+["Nenne einen Körperteil.","Hand=14;Kopf=12;Arm=9;Bein=8;Fuß=7;Nase=6;Auge=5;Herz=4;Finger=4;Ohr=3;Mund=3;Knie=2;Bauch=2;Zeh/Zehe=1.5;Ellbogen/Ellenbogen=1.2;Schulter=1.2;Rücken=1.2;Hals=1;Zunge=1;Lunge=0.8;Haar/Haare=0.8;Gehirn/Hirn=0.8;Leber=0.6;Lippe=0.6;Zahn=0.6;Daumen=0.6;Nacken=0.5;Po/Gesäß/Hintern=0.5;Kinn=0.4;Niere=0.4;Magen=0.4;Brust=0.4;Wade=0.3;Stirn=0.3;Wange/Backe=0.3;Augenbraue=0.3;Oberschenkel=0.3;Hüfte=0.3;Knöchel=0.2;Ferse=0.2;Handgelenk=0.2;Bauchnabel/Nabel;Schlüsselbein;Milz;Blinddarm;Ohrläppchen;Wimper;Kniescheibe;Achsel/Achselhöhle;Zwerchfell;Kehlkopf;Schienbein;Steißbein;Gallenblase;Bauchspeicheldrüse;Trommelfell;Pupille;Netzhaut;Rippe;Wirbelsäule;Fingernagel/Nagel"],
+["Nenne eine Hunderasse.","Labrador/Labrador Retriever=12;Schäferhund/Deutscher Schäferhund=11;Golden Retriever=8;Dackel/Dachshund/Teckel=8;Mops=6;Chihuahua=5;Pudel=4;Husky/Siberian Husky=4;Dalmatiner=3;Französische Bulldogge/Frenchie=3;Bulldogge/Englische Bulldogge=2;Rottweiler=2;Beagle=2;Border Collie=2;Dobermann=1.5;Yorkshire Terrier/Yorkie=1.5;Boxer=1.5;Bernhardiner=1.2;Australian Shepherd/Aussie=1.2;Jack Russell/Jack Russell Terrier=1;Malteser=0.8;Pitbull=0.8;Corgi/Welsh Corgi=0.8;Berner Sennenhund=0.8;Collie=0.6;Shih Tzu=0.6;Deutsche Dogge/Dogge=0.6;Spitz/Pomeranian=0.5;Cocker Spaniel=0.5;Windhund/Greyhound=0.5;Schnauzer=0.5;Akita=0.3;Shiba Inu/Shiba=0.3;Weimaraner=0.3;Neufundländer=0.3;Basenji;Bluthund/Bloodhound;Afghanischer Windhund/Afghane;Chow-Chow/Chow Chow;Samojede;Whippet;Rhodesian Ridgeback;Vizsla/Magyar Vizsla;Leonberger;Hovawart;Eurasier;Puli;Komondor;Xoloitzcuintle;Saluki;Shar-Pei/Shar Pei;Bobtail;Papillon;Pekinese;Havaneser;West Highland Terrier/Westie;Kangal;Landseer;Mudi;Lagotto Romagnolo;Bullterrier;Mastiff;Irischer Wolfshund/Irish Wolfhound"],
+["Nenne ein Brett- oder Gesellschaftsspiel.","Monopoly=18;Mensch ärgere dich nicht=14;Schach=12;Uno=6;Catan/Siedler von Catan/Die Siedler von Catan=6;Scrabble=4;Risiko=3;Mühle=3;Cluedo=2.5;Dame=2;Activity=2;Tabu=1.5;Kniffel/Yahtzee=1.5;Spiel des Lebens=1.2;Carcassonne=1.2;Memory=1;Go=0.8;Backgammon=0.8;Jenga=0.8;Halma=0.6;Twister=0.6;Mau Mau=0.6;Stadt Land Fluss=0.5;Wizard=0.5;Phase 10=0.5;Zug um Zug/Ticket to Ride=0.5;Codenames=0.4;Das verrückte Labyrinth/Labyrinth=0.4;Scotland Yard=0.4;Trivial Pursuit=0.4;Dixit=0.3;Pandemie/Pandemic=0.3;Azul=0.3;Stratego=0.3;Dominion;Agricola;Terraforming Mars;Flügelschlag/Wingspan;Mikado;Domino;Tic Tac Toe;Vier gewinnt;Schiffe versenken;Brändi Dog/Dog;Skat;Doppelkopf;Poker;Watten;Schnapsen;Mahjong;Kakerlakenpoker;Halli Galli;Exploding Kittens;Werwölfe/Werwolf;Dungeons and Dragons/D&D;Rummikub;Qwirkle;Heckmeck"],
+["Nenne eine Automarke.","BMW=15;VW/Volkswagen=14;Mercedes/Mercedes-Benz=12;Audi=10;Porsche=6;Tesla=5;Ferrari=4;Opel=4;Toyota=3;Ford=3;Lamborghini=2;Skoda/Škoda=1.5;Renault=1.2;Fiat=1.2;Seat=1;Peugeot=1;Hyundai=1;Kia=0.8;Volvo=0.8;Mazda=0.6;Honda=0.6;Nissan=0.6;Bugatti=0.6;Dacia=0.6;Citroën=0.6;Mini=0.5;Jeep=0.4;Smart=0.4;Maserati=0.4;Rolls-Royce=0.4;Bentley=0.4;Aston Martin=0.4;Alfa Romeo=0.3;Chevrolet=0.3;Suzuki=0.3;Mitsubishi=0.3;Land Rover=0.3;Jaguar=0.3;McLaren=0.3;Subaru=0.2;Cupra=0.2;Lexus=0.2;Koenigsegg;Pagani;Lotus;Trabant/Trabi;Lada;Cadillac;Dodge;Chrysler;BYD;Polestar;Genesis;Infiniti;Saab;Wartburg;DeLorean;Rivian;Lancia;MG;Alpina;Maybach;Lucid;Nio;Hummer;Buick;Pontiac;Daihatsu;Tatra;Morgan"],
+["Nenne einen Fluss in Europa.","Donau=18;Rhein=17;Elbe=9;Main=5;Themse=4;Seine=4;Mosel=3;Weser=3;Isar=2.5;Oder=2;Neckar=2;Inn=1.5;Wolga=1.5;Po=1.2;Spree=1.2;Tiber=1;Rhone/Rhône=1;Ems=0.8;Saale=0.6;Loire=0.6;Salzach=0.6;Mur=0.5;Ebro=0.4;Drau=0.4;Lech=0.4;Weichsel=0.4;Dnepr/Dnipro/Dnjepr=0.4;Havel=0.4;Ruhr=0.4;Moldau=0.4;Tajo/Tejo=0.3;Lahn=0.3;Enns=0.3;Fulda=0.3;Werra=0.2;Garonne=0.2;Arno=0.2;Douro/Duero=0.2;Shannon;Severn;Maas/Meuse;Schelde;Aare;Save/Sava;Theiß/Tisza;Traun;Ill;Altmühl;Naab;Neiße;Warthe;Memel;Düna/Daugava;Don;Ural;Dnister;Prut;Guadalquivir;Etsch;Piave;Thaya;March;Kamp;Ybbs;Wupper;Sieg;Lippe;Aller;Leine;Peene;Trave;Eider;Saar;Nahe;Tauber;Kinzig;Iller;Loisach;Mangfall"],
+["Nenne ein Gewürz oder Küchenkraut.","Pfeffer=14;Salz=12;Paprika/Paprikapulver=6;Basilikum=6;Petersilie=6;Oregano=5;Zimt=5;Curry/Currypulver=4;Schnittlauch=3;Rosmarin=3;Thymian=3;Knoblauch=2.5;Muskat/Muskatnuss=2;Chili=2;Dill=1.5;Kurkuma=1.5;Ingwer=1.2;Minze/Pfefferminze=1.2;Kümmel=1;Koriander=1;Salbei=1;Vanille=1;Nelke/Gewürznelke=0.8;Lorbeer/Lorbeerblatt=0.8;Majoran=0.7;Kreuzkümmel/Cumin=0.6;Safran=0.6;Anis=0.4;Kardamom=0.4;Bärlauch=0.4;Estragon=0.3;Liebstöckel/Maggikraut=0.3;Zitronengras=0.3;Fenchelsamen=0.3;Senfkörner/Senf=0.3;Piment=0.2;Sternanis=0.2;Kerbel;Bohnenkraut;Borretsch;Ysop;Wacholder/Wacholderbeeren;Bockshornklee;Asafoetida/Asant;Sumach;Galgant;Zatar/Za'atar;Garam Masala;Kresse;Pimpernelle;Zitronenmelisse/Melisse;Szechuanpfeffer;Tonkabohne;Mohn;Sesam;Schwarzkümmel"],
+["Nenne eine Baumart.","Eiche=20;Buche=12;Tanne=10;Fichte=8;Birke=8;Ahorn=7;Linde=5;Kastanie/Rosskastanie=4;Kiefer/Föhre=3.5;Apfelbaum=3;Palme=2.5;Weide/Trauerweide=2.5;Pappel=1.5;Esche=1.5;Lärche=1.2;Kirschbaum=1;Ulme=0.8;Mammutbaum/Sequoia=0.8;Eibe=0.6;Walnussbaum/Nussbaum=0.6;Olivenbaum=0.6;Erle=0.5;Zeder=0.4;Zirbe/Zirbelkiefer/Arve=0.4;Platane=0.4;Ginkgo=0.4;Hainbuche=0.3;Eberesche/Vogelbeere=0.3;Akazie=0.3;Magnolie=0.3;Affenbrotbaum/Baobab=0.3;Eukalyptus=0.3;Zypresse=0.3;Robinie=0.2;Douglasie=0.2;Mangrove;Mahagoni;Teak;Feigenbaum;Birnbaum;Zitronenbaum;Elsbeere;Speierling;Mehlbeere;Weißdorn;Hasel/Haselnuss;Thuja/Lebensbaum;Drachenbaum;Kapokbaum;Balsabaum;Korkeiche;Hemlocktanne;Edelkastanie/Esskastanie;Tulpenbaum;Flammenbaum;Judasbaum"],
+["Nenne eine Sprache.","Englisch=22;Deutsch=12;Französisch=11;Spanisch=11;Italienisch=6;Chinesisch/Mandarin=5;Russisch=4;Japanisch=3.5;Türkisch=2.5;Arabisch=2.5;Portugiesisch=2;Polnisch=1.5;Niederländisch/Holländisch=1.5;Latein=1.5;Schwedisch=1.2;Griechisch=1.2;Koreanisch=1;Hindi=0.8;Norwegisch=0.7;Dänisch=0.7;Finnisch=0.6;Ungarisch=0.6;Kroatisch=0.6;Tschechisch=0.5;Ukrainisch=0.5;Hebräisch=0.4;Serbisch=0.4;Rumänisch=0.4;Bairisch/Bayerisch=0.4;Schweizerdeutsch=0.4;Persisch/Farsi=0.3;Albanisch=0.3;Thai=0.3;Vietnamesisch=0.3;Swahili/Suaheli=0.3;Esperanto=0.3;Klingonisch=0.2;Isländisch;Irisch/Gälisch;Walisisch;Baskisch;Katalanisch;Bulgarisch;Slowenisch;Slowakisch;Litauisch;Lettisch;Estnisch;Maltesisch;Luxemburgisch;Rätoromanisch;Friesisch;Plattdeutsch;Jiddisch;Sanskrit;Urdu;Bengali;Tamil;Indonesisch;Tagalog;Amharisch;Zulu;Quechua;Hawaiianisch;Gebärdensprache;Altgriechisch;Sindarin/Elbisch;Quenya"],
+["Nenne eine Vogelart.","Adler/Steinadler=14;Amsel=9;Spatz/Sperling=9;Taube=7;Papagei=6;Rabe/Kolkrabe=5;Meise/Kohlmeise/Blaumeise=5;Pinguin=4;Eule=4;Strauß/Vogel Strauß=3;Storch=3;Falke=2.5;Krähe=2.5;Schwan=2;Ente=2;Flamingo=2;Kolibri=2;Specht=2;Rotkehlchen=1.5;Möwe=1.5;Huhn=1.2;Pfau=1.2;Gans=1;Elster=1;Uhu=0.8;Tukan=0.8;Mäusebussard/Bussard=0.6;Wellensittich=0.6;Schwalbe=0.6;Kuckuck=0.6;Habicht=0.5;Fink/Buchfink=0.5;Reiher/Graureiher=0.5;Kranich=0.5;Geier=0.5;Kiwi=0.4;Kanarienvogel=0.4;Star=0.4;Truthahn/Pute=0.4;Pelikan=0.4;Eisvogel=0.4;Kakadu=0.3;Albatros=0.3;Wiedehopf=0.2;Waldkauz/Kauz;Zaunkönig;Kormoran;Haubentaucher;Gimpel/Dompfaff;Stieglitz/Distelfink;Neuntöter;Pirol;Kiebitz;Rotmilan/Milan;Bachstelze;Kleiber;Zilpzalp;Emu;Kondor;Dodo;Nandu;Kasuar;Papageientaucher/Puffin;Wachtel;Fasan;Auerhahn;Schneeeule;Trottellumme;Blaufußtölpel;Feldlerche/Lerche;Nachtigall;Grünfink;Seeadler;Wanderfalke;Turmfalke"],
+["Nenne eine Farbe.","Blau=20;Rot=18;Grün=12;Gelb=10;Schwarz=6;Lila/Violett=5;Weiß=4;Orange=4;Pink=3;Rosa=2;Braun=2;Grau=2;Türkis=2;Gold=1.2;Silber=0.8;Beige=0.6;Magenta=0.6;Bordeaux/Weinrot=0.5;Mint/Mintgrün=0.4;Ocker=0.3;Cyan=0.3;Indigo=0.3;Oliv/Olivgrün=0.3;Petrol=0.3;Lavendel=0.2;Koralle=0.2;Taupe;Anthrazit;Ultramarin;Karmin/Karminrot;Zinnober/Zinnoberrot;Purpur;Smaragdgrün;Khaki;Fuchsia;Apricot;Elfenbein;Senfgelb;Lachs/Lachsrosa;Marineblau/Navy;Himmelblau;Bernstein;Kupfer;Bronze;Ecru;Chartreuse;Aquamarin;Mauve;Sepia;Umbra"],
+["Nenne ein Möbelstück.","Stuhl=18;Tisch=18;Sofa/Couch=12;Bett=10;Schrank/Kleiderschrank=9;Sessel=5;Regal/Bücherregal=5;Kommode=3;Hocker=2;Schreibtisch=2;Bank=1.5;Nachttisch/Nachtkästchen=1;Sideboard=0.6;Couchtisch=0.6;Vitrine=0.5;Schaukelstuhl=0.5;Sitzsack=0.5;Liegestuhl/Liege=0.4;Spiegel=0.4;Truhe=0.4;Garderobe=0.4;Hochbett/Stockbett=0.4;Hängematte=0.3;Barhocker=0.3;Wiege=0.2;Ottomane=0.2;Chaiselongue;Récamiere;Sekretär;Anrichte;Buffet;Ohrensessel;Schemel;Futon;Wasserbett;Paravent;Konsolentisch/Konsole;Schuhschrank;Vertiko;Stehpult;Diwan;Pouf;Kredenz"],
+["Nenne eine Hauptstadt.","Berlin=15;Paris=12;London=9;Rom=6;Wien=6;Madrid=5;Washington/Washington D.C.=4;Moskau=3;Tokio/Tokyo=3;Peking/Beijing=2;Bern=2;Amsterdam=2;Athen=1.5;Lissabon=1.2;Prag=1.2;Warschau=1;Kopenhagen=1;Stockholm=1;Oslo=1;Brüssel=1;Dublin=0.8;Budapest=0.8;Helsinki=0.6;Kairo=0.6;Canberra=0.6;Ottawa=0.6;Neu-Delhi/New Delhi=0.5;Buenos Aires=0.5;Brasília=0.4;Mexiko-Stadt/Mexico City=0.4;Ankara=0.4;Bangkok=0.4;Seoul=0.4;Kiew/Kyjiw=0.4;Reykjavík=0.4;Vaduz=0.4;Luxemburg=0.3;Bratislava=0.3;Ljubljana=0.3;Zagreb=0.3;Belgrad=0.3;Bukarest=0.3;Sofia=0.3;Tallinn;Riga;Vilnius;Minsk;Chișinău/Chisinau;Tirana;Podgorica;Sarajevo;Skopje;Valletta;Nikosia;Andorra la Vella;Teheran;Bagdad;Riad;Doha;Abu Dhabi;Islamabad;Kabul;Kathmandu;Thimphu;Ulaanbaatar/Ulan Bator;Hanoi;Manila;Jakarta;Kuala Lumpur;Singapur;Nairobi;Addis Abeba;Accra;Dakar;Abuja;Pretoria;Windhoek;Rabat;Tunis;Algier;Lima;Santiago de Chile/Santiago;Bogotá;Caracas;Quito;Sucre;Montevideo;Asunción;Havanna;Wellington;Suva;Antananarivo;Ouagadougou;Bischkek;Taschkent;Astana;Duschanbe;Aschgabat;Baku;Tiflis/Tbilissi;Jerewan;Beirut;Damaskus;Amman;Maskat;Sanaa;Khartum;Kinshasa;Luanda;Harare;Lusaka;Maputo;Kampala;Kigali;Dodoma"]
+];
+const TIERS=[
+ {n:"Brandung",min:15,p:10,c:"#9fe3f0",e:"🌊"},
+ {n:"Riff",min:5,p:30,c:"#5ed6a8",e:"🐠"},
+ {n:"Zwielicht",min:2,p:60,c:"#b59cff",e:"🪼"},
+ {n:"Tiefsee",min:0.5,p:85,c:"#ff9f6b",e:"🐙"},
+ {n:"Graben",min:0,p:100,c:"#ffc83d",e:"🦐"}];
+const ROUNDS=7,SECS=25,PEN=5,MAXD=ROUNDS*100*10,START=new Date(2026,11,1);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n.toLocaleString("de-DE",{maximumFractionDigits:1});
+const strip=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+const keys=s=>{const b=s.toLowerCase().replace(/ß/g,"ss").trim().replace(/^(der|die|das|ein|eine|einen|the)\s+/,"");return [strip(b.replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue")),strip(b)]};
+const tierOf=p=>TIERS.find(t=>p>=t.min);
+const Q=RAW.map(([t,a])=>{const list=a.split(";").map(x=>{const [names,p]=x.split("=");const al=names.split("/").map(s=>s.trim());return {name:al[0],al,pct:p?+p:0.2}});const map=new Map();list.forEach(x=>x.al.forEach(n=>keys(n).forEach(k=>k&&!map.has(k)&&map.set(k,x))));return {t,list,map}});
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function match(q,input){const k=keys(input);for(const x of k){if(x&&q.map.has(x))return {hit:q.map.get(x)}}const s=k[0];if(s.length<5)return {};const lim=s.length>=9?2:1;let best=null,bd=9;for(const [kk,x] of q.map){const dd=lev(s,kk);if(dd<bd){bd=dd;best=x}}return bd<=lim?{near:best}:{}}
+const dayNo=()=>{const n=new Date();return Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-START)/864e5)+1};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pick(r){const idx=Q.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx.slice(0,ROUNDS)}
+const store={get(){try{return JSON.parse(localStorage.getItem("tiefgang.v1"))||{days:{},sugg:[]}}catch{return {days:{},sugg:[]}}},set(v){try{localStorage.setItem("tiefgang.v1",JSON.stringify(v))}catch{}}};
+
+let S,timer=null,revealAt=0;
+const fresh=()=>({view:"home",mode:"daily",day:dayNo(),qs:[],i:0,res:[],wrong:0,left:SECS,phase:"",near:null,fb:""});
+const depth=()=>S.res.reduce((s,r)=>s+r.pts,0)*10;
+
+function gauge(){const g=$("gauge"),h=g.clientHeight||400;const ticks=[0,1000,2000,3000,4000,5000,6000,7000].map(m=>`<div class="tick" style="top:${m/MAXD*100}%">${fmt(m)} m</div>`).join("");const y=Math.min(1,depth()/MAXD);g.innerHTML=ticks+`<div class="sub" style="top:${y*100}%"><svg><use href="#sub"/></svg></div>`;document.documentElement.style.setProperty("--d",S.view==="play"||S.view==="end"?y:0)}
+
+function render(){
+ $("dayLbl").textContent=S.mode==="daily"?`Tauchgang #${S.day}`:"Übungsrunde";
+ gauge();const st=$("stage");
+ if(S.view==="home")st.innerHTML=home();
+ else if(S.view==="stats")st.innerHTML=stats();
+ else if(S.view==="end")st.innerHTML=end();
+ else if(S.phase==="reveal")st.innerHTML=reveal();
+ else st.innerHTML=play();
+ const inp=$("ans");if(inp&&S.phase==="play")inp.focus();
+ const nx=$("next");if(nx)setTimeout(()=>nx.focus(),50);
+}
+function tierRows(){return TIERS.map(t=>`<div class="tier"><b style="color:${t.c}">${t.n}</b><span><i style="width:${t.p}%;background:${t.c}"></i></span><em>${t.p}</em></div>`).join("")}
+function home(){const db=store.get(),done=db.days[S.day];return `<div class="card"><div class="hero"><div><h2>Je seltener, desto tiefer.</h2><p class="lead">7 Fragen, 25 Sekunden Luft pro Frage. Gib eine richtige Antwort, die möglichst wenige andere geben. Jeder Punkt bringt dich 10 m tiefer.</p>
+<div class="row">${done?`<button class="go" id="practice">Übungsrunde</button>`:`<button class="go" id="start">Abtauchen</button><button class="go alt" id="practice">Übungsrunde</button>`}</div>
+${done?`<p class="lead">Heute geschafft: <b>${fmt(done.score*10)} m</b> · ${done.tiers.map(t=>t<0?"⬛":TIERS[t].e).join("")}</p>`:""}</div>
+<svg viewBox="0 0 220 150" aria-hidden="true"><defs><linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient></defs>
+<path d="M118 76L220 40V130Z" fill="url(#beam)"/><use href="#sub" x="20" y="44" width="110" height="68"/>
+<use href="#fish" x="168" y="66" width="30" height="15" fill="#ff9f6b"/><use href="#fish" x="186" y="92" width="22" height="11" fill="#5ed6a8"/><use href="#fish" x="150" y="24" width="18" height="9" fill="#2f7fa0"/>
+<path d="M0 150Q40 128 80 142T160 136T220 144V150Z" fill="#021422"/></svg></div>
+<div class="tiers"><h3>Seltenheit und Punkte</h3>${tierRows()}</div>
+<p class="note">Jede falsche Eingabe kostet ${PEN} Punkte. Tippfehler werden nicht still korrigiert: Bei knappen Treffern fragt das Spiel „Meintest du …?“.</p>
+<p class="note">Prototyp · Die Häufigkeiten sind geschätzte Beispielwerte, keine echten Spielerdaten.</p></div>`}
+function play(){const q=Q[S.qs[S.i]],pct=S.left/SECS*100,pre=S.phase==="pre";
+ return `<div class="card"><div class="qhead"><span>Frage ${S.i+1} von ${ROUNDS}</span><span>${fmt(depth())} m</span></div>
+<h2 class="q">${esc(q.t)}</h2>${pre?`<div class="count" id="cd">${Math.ceil(S.left-SECS)}</div>`:""}
+<div class="air ${pct<30?"low":""}"><i id="airbar" style="width:${pre?100:pct}%"></i></div><div class="airlbl"><span>Luft</span><span id="airs">${pre?SECS:Math.ceil(S.left)} s</span></div>
+<form id="f"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${pre?"Gleich geht's los …":"Deine Antwort"}" aria-label="Antwort" ${pre||S.near?"disabled":""}><button class="go" ${pre||S.near?"disabled":""}>Senden</button></form>
+<div class="fb" id="fb">${fbHtml()}</div></div>`}
+function fbHtml(){if(S.near)return `<div class="ask">Meintest du „<b>${esc(S.near.name)}</b>“?<button class="go" id="yes" type="button">Ja</button><button class="go alt" id="no" type="button">Nein</button></div>`;
+ if(S.fb)return `<span class="bad">${esc(S.fb)}</span> <button class="ghost" id="sugg" type="button">Fehlt? Vorschlagen</button>`;
+ return S.wrong?`<span class="bad">${S.wrong} Fehlversuch${S.wrong>1?"e":""} (−${S.wrong*PEN})</span>`:""}
+function reveal(){const r=S.res[S.i],q=Q[S.qs[S.i]],t=r.tier>=0?TIERS[r.tier]:null;
+ const top=[...q.list].sort((a,b)=>b.pct-a.pct).slice(0,5);if(r.name&&!top.some(x=>x.name===r.name))top.push(q.list.find(x=>x.name===r.name));
+ const mx=top[0].pct;const rare=q.list.filter(x=>x.pct<0.5&&x.name!==r.name);const pickR=[];const rr=rng(S.day*31+S.i);while(pickR.length<3&&rare.length){pickR.push(rare.splice(Math.floor(rr()*rare.length),1)[0].name)}
+ return `<div class="card"><div class="qhead"><span>Frage ${S.i+1} von ${ROUNDS}</span><span>${esc(q.t)}</span></div>
+${t?`<p style="margin:14px 0 0"><span class="badge" style="background:${t.c}">${t.n}</span></p><h2 class="big">${esc(r.name)}</h2>
+<p class="lead">Du und ${fmt(r.pct)} % der Spieler · <b>+${r.pts} Punkte</b> (+${fmt(r.pts*10)} m)${r.wrong?` · ${r.wrong}× daneben (−${r.wrong*PEN})`:""}</p>`:`<h2 class="big">Luft ausgegangen</h2><p class="lead">Keine gültige Antwort, 0 Punkte.</p>`}
+<div class="bars">${top.map(x=>`<div class="bar ${x.name===r.name?"me":""}"><span>${esc(x.name)}</span><span class="t"><i style="width:${Math.max(2,x.pct/mx*100)}%"></i></span><em>${fmt(x.pct)} %</em></div>`).join("")}</div>
+${pickR.length?`<p class="rare">Seltene Fundstücke: <b>${pickR.map(esc).join("</b>, <b>")}</b></p>`:""}
+<div class="row"><button class="go" id="next">${S.i+1<ROUNDS?"Weiter tauchen":"Auftauchen"}</button></div></div>`}
+function shareText(){const d=depth(),em=S.res.map(r=>r.tier<0?"⬛":TIERS[r.tier].e).join("");return `Tiefgang ${S.mode==="daily"?"#"+S.day:"Übung"} · ${fmt(d)} m\n${em}\n${d/10} von ${ROUNDS*100} Punkten`}
+function end(){const d=depth(),db=store.get();return `<div class="card"><h2 class="big">${fmt(d)} m</h2><p class="lead">${d/10} von ${ROUNDS*100} Punkten${S.mode==="daily"?` · Streak: ${streak(db)} Tag${streak(db)===1?"":"e"}`:" · Übungsrunde, wird nicht gezählt"}</p>
+<div class="share">${S.res.map(r=>r.tier<0?"⬛":TIERS[r.tier].e).join("")}</div>
+<div class="bars">${S.res.map((r,i)=>`<div class="bar"><span>${(r.name?esc(r.name):"verpasst")}</span><span class="t"><i style="width:${r.pts}%;background:${r.tier<0?"#555":TIERS[r.tier].c}"></i></span><em>${r.pts}</em></div>`).join("")}</div>
+<div class="row"><button class="go" id="copy">Ergebnis kopieren</button><button class="go alt" id="practice">Übungsrunde</button></div><div id="copyOut"></div></div>`}
+function streak(db){let n=0,d=S.day;if(!db.days[d])d--;while(db.days[d]){n++;d--}return n}
+function stats(){const db=store.get(),v=Object.values(db.days),c=[0,0,0,0,0,0];v.forEach(x=>x.tiers.forEach(t=>c[t<0?5:t]++));const mx=Math.max(1,...c);const best=v.reduce((m,x)=>Math.max(m,x.score),0);const avg=v.length?Math.round(v.reduce((s,x)=>s+x.score,0)/v.length):0;
+ return `<div class="card"><h2 style="font-size:36px">Logbuch</h2><div class="stats"><div><b>${v.length}</b><span>Tauchgänge</span></div><div><b>${streak(db)}</b><span>Streak</span></div><div><b>${fmt(best*10)} m</b><span>Rekordtiefe</span></div><div><b>${fmt(avg*10)} m</b><span>Durchschnitt</span></div></div>
+<h3>Deine Antworten nach Stufe</h3><div class="bars">${[...TIERS.map((t,i)=>[t.n,c[i],t.c]),["Verpasst",c[5],"#555"]].map(([n,k,col])=>`<div class="bar"><span>${n}</span><span class="t"><i style="width:${k/mx*100}%;background:${col}"></i></span><em>${k}</em></div>`).join("")}</div>
+<p class="note">${db.sugg.length} Antwort${db.sugg.length===1?"":"en"} vorgeschlagen${db.sugg.length?": "+db.sugg.slice(-8).map(s=>esc(s.a)).join(", "):""}. Im fertigen Spiel landen sie in einer Prüfliste.</p></div>`}
+
+function begin(mode){S=fresh();S.mode=mode;S.qs=mode==="daily"?pick(rng(S.day*7919)):pick(rng(Date.now()));S.view="play";startQ()}
+function startQ(){S.left=SECS+3;S.phase="pre";S.wrong=0;S.near=null;S.fb="";render();tick()}
+function tick(){clearInterval(timer);let last=performance.now();timer=setInterval(()=>{const now=performance.now();S.left-=(now-last)/1000;last=now;
+ if(S.phase==="pre"){const c=$("cd");if(S.left<=SECS){S.phase="play";render()}else if(c)c.textContent=Math.ceil(S.left-SECS);return}
+ if(S.phase!=="play"){clearInterval(timer);return}
+ const b=$("airbar"),s=$("airs");if(b){b.style.width=Math.max(0,S.left/SECS*100)+"%";b.parentNode.classList.toggle("low",S.left/SECS<.3)}if(s)s.textContent=Math.max(0,Math.ceil(S.left))+" s";
+ if(S.left<=0)finish(null)},100)}
+function finish(hit){clearInterval(timer);const t=hit?TIERS.indexOf(tierOf(hit.pct)):-1;S.res[S.i]={name:hit?hit.name:"",pct:hit?hit.pct:0,tier:t,wrong:S.wrong,pts:hit?Math.max(0,TIERS[t].p-S.wrong*PEN):0};S.phase="reveal";revealAt=performance.now();render()}
+function next(){if(performance.now()-revealAt<350)return;S.i++;if(S.i<ROUNDS){startQ();return}S.view="end";S.phase="";if(S.mode==="daily"){const db=store.get();db.days[S.day]={score:depth()/10,tiers:S.res.map(r=>r.tier)};store.set(db)}render()}
+function submit(){const inp=$("ans"),v=inp.value.trim();if(v.length<1)return;const q=Q[S.qs[S.i]],m=match(q,v);
+ if(m.hit)return finish(m.hit);
+ if(m.near){S.near=m.near;S.last=v;S.fb="";render();return}
+ S.wrong++;S.last=v;S.fb=`„${v}“ ist nicht auf der Liste (−${PEN})`;inp.value="";$("fb").innerHTML=fbHtml();inp.focus()}
+
+document.addEventListener("submit",e=>{e.preventDefault();if(S.phase==="play")submit()});
+document.addEventListener("click",async e=>{const id=e.target.closest("button")?.id;if(!id)return;
+ if(id==="start")begin("daily");
+ else if(id==="practice")begin("practice");
+ else if(id==="homeBtn"){clearInterval(timer);S=fresh();render()}
+ else if(id==="statsBtn"){clearInterval(timer);S=fresh();S.view="stats";render()}
+ else if(id==="next")next();
+ else if(id==="yes")finish(S.near);
+ else if(id==="no"){S.wrong++;S.fb=`„${S.last}“ zählt nicht (−${PEN})`;S.near=null;render()}
+ else if(id==="sugg"){const db=store.get();db.sugg.push({q:Q[S.qs[S.i]].t,a:S.last});store.set(db);e.target.textContent="Gemerkt";e.target.disabled=true;$("ans")?.focus()}
+ else if(id==="copy"){const t=shareText();try{await navigator.clipboard.writeText(t);e.target.textContent="Kopiert"}catch{$("copyOut").innerHTML=`<textarea rows="4" readonly>${esc(t)}</textarea>`;$("copyOut").firstChild.select()}}
+});
+new ResizeObserver(()=>gauge()).observe($("gauge"));
+window.claude?.hot?.snapshot?.(()=>S);
+function start(d){S=d&&d.view?d:fresh();if(S.day!==dayNo()&&S.mode==="daily"&&S.view!=="end")S=fresh();render();if(S.view==="play"&&(S.phase==="play"||S.phase==="pre"))tick()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

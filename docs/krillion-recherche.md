@@ -92,6 +92,24 @@ Stand: 17.12.2026. Fast alles stammt aus Suchergebnis-Auszügen und Drittseiten 
 20. **Kostenloses Archiv bzw. Übungsmodus.** Klone existieren genau deshalb, weil das Archiv im Original Geld kostet.
 21. **Eigene Fragen-Packs von der Community** und private Räume mit eigenen Fragen, ideal für Partys.
 
+## Monetarisierung für dein eigenes Spiel
+
+### Einnahmequellen
+1. **Premium-Einmalkauf (ca. 3–5 €):** Archiv, Endlos-Modus, keine Werbung. Einfach umzusetzen und bei Spielern beliebt. Abos sind für kleine Spiele eher abschreckend.
+2. **Werbung nur für Gratis-Spieler:** Banner auf dem Ergebnisbildschirm, nie mitten in der Runde. Optional ein freiwilliges Video gegen Joker oder Extra-Leben. Lohnt sich erst bei vielen Spielern (grob ein paar Euro pro 1.000 Aufrufe).
+3. **Fragen-Packs (je 1–3 €):** Fußball, Österreich/Deutschland, Filme, 90er, Anime … Nischen-Fans zahlen gern.
+4. **Kosmetik:** Taucheranzüge, Fisch-Skins, Rahmen für die Ergebniskarte. Kein Pay-to-win.
+5. **Private Party-Räume mit eigenen Fragen:** für Firmen-Events, Schulklassen oder Geburtstage, als Tagespass (2–5 €) oder Lizenz für Lehrkräfte. Diese Lücke lässt das Original offen.
+6. **Kleinkram:** Spenden-Knopf (Ko-fi o. ä.) und später gesponserte Themen-Tage.
+
+**Empfehlung:** Mit Gratis-Daily, Premium-Einmalkauf und Fragen-Packs starten. Werbung erst ab nennenswerter Reichweite.
+
+### Worauf achten
+- **Eigener Name und eigenes Design:** nicht „Krillion“ und nicht dessen Grafik oder Stufennamen. Das Spielprinzip ist frei, Name und Aussehen sind es nicht.
+- **Recht (DE/AT):** Impressum und Datenschutzerklärung sind Pflicht. Werbung mit Tracking braucht ein Cookie-Banner mit echter Einwilligung. Für Verkäufe ist in der Regel ein Gewerbe nötig, und die Einnahmen müssen versteuert werden. Die Kleinunternehmer-Regelung prüfen und Steuerberater, IHK oder WKO fragen.
+- **Zahlungen:** Web-App/PWA mit Stripe oder Paddle kostet ca. 3 % Gebühr. Die App-Stores nehmen 15–30 %. Paddle übernimmt die EU-Umsatzsteuer.
+- **Reihenfolge:** Erst muss das Spiel Spaß machen und sich gut teilen lassen (Ergebniskarte, Streak), dann kommt die Monetarisierung.
+
 ## Technik-Skizze (Minimalversion)
 
 - Frontend: Vite + TypeScript als PWA (wie in diesem Repo).
@@ -114,3 +132,15 @@ Stand: 17.12.2026. Fast alles stammt aus Suchergebnis-Auszügen und Drittseiten 
 - https://streamscharts.com/games/krillion
 - https://www.bisecthosting.com/de-de/blog/minellion-the-minecraft-krillion
 - https://boards.straightdope.com/t/krillion-another-daily-web-game-to-play/1035441
+
+## Prototyp „Tiefgang“
+
+Spielbarer Prototyp in [`tiefgang/index.html`](../tiefgang/index.html), eine eigenständige Datei ohne Build. Einfach im Browser öffnen.
+
+- Täglicher Tauchgang: 7 Fragen pro Tag (gleich für alle, aus dem Datum berechnet) mit 25 s „Luft“ und 3 s Vorlauf.
+- Eigene Stufen: Brandung 10 · Riff 30 · Zwielicht 60 · Tiefsee 85 · Graben 100 Punkte, 1 Punkt = 10 m.
+- Strenger Abgleich: Umlaute, ß und Artikel werden normalisiert und Aliase akzeptiert. Knappe Tippfehler lösen eine Rückfrage „Meintest du …?“ aus, es wird nie still korrigiert. Falsche Eingaben kosten 5 Punkte.
+- Auflösung nach jeder Frage: Balken der häufigsten Antworten, deine Antwort markiert, dazu „seltene Fundstücke“.
+- Ergebniskarte mit Emojis zum Kopieren, Streak, Logbuch (Statistik), kostenlose Übungsrunden.
+- Knopf „Fehlt? Vorschlagen“ sammelt fehlende Antworten (vorerst lokal).
+- 21 deutsche Fragen. Die Häufigkeiten sind **geschätzte Beispielwerte**. Im echten Spiel kämen sie live aus den Antworten der Spieler (Backend nötig).
