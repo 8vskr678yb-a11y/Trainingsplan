@@ -139,6 +139,7 @@ textarea{width:100%;font:inherit;background:var(--void);color:var(--ink);border:
 .score{display:flex;justify-content:center;align-items:baseline;gap:10px;margin:12px 0 0}
 .score b{font:600 46px/1 "Jersey 15",sans-serif;color:var(--gold)}.score span{color:var(--soft)}
 .mini .share{margin:8px 0 0}
+.chips{display:inline-flex;gap:6px;vertical-align:middle}.chips i{width:18px;height:18px;border-radius:4px}
 details{margin-top:16px;text-align:left}
 summary{cursor:pointer;color:var(--soft);font-weight:700;text-align:center;list-style:none;padding:6px}
 summary::-webkit-details-marker{display:none}
@@ -198,11 +199,11 @@ const RAW=[
 ["Name a capital city.","Paris=18.1;London=16.9;Washington/Washington D.C./Washington DC=9.7;Tokyo/Tokio=7.3;Rome/Rom/Roma/Roma city=6;Berlin=7.3;Madrid=4.8;Beijing/Peking/Pekín/Pékin=3.6;Moscow/Moskau/Moscú/Moscou=3;Ottawa=2.4;Canberra=1.81;Athens/Athen/Atenas/Athènes=1.21;Cairo/Kairo/El Cairo/Le Caire=1.21;New Delhi/Neu-Delhi/Delhi=0.97;Mexico City/Mexiko-Stadt/Ciudad de México=0.97;Amsterdam=1.21;Dublin/Dublín=0.97;Vienna/Wien/Viena/Vienne=0.97;Lisbon/Lissabon/Lisboa/Lisbonne=0.73;Seoul/Seúl/Séoul=0.73;Bangkok=0.4;Buenos Aires=0.4;Brasília/Brasilia=0.3;Stockholm/Estocolmo=0.4;Oslo=0.4;Copenhagen/Kopenhagen/Copenhague=0.3;Brussels/Brüssel/Bruselas/Bruxelles=0.3;Prague/Prag/Praga=0.3;Warsaw/Warschau/Varsovia/Varsovie=0.3;Budapest=0.3;Helsinki=0.2;Bern/Berne/Berna=0.2;Ankara=0.15;Kyiv/Kiev/Kiew/Kyjiw=0.2;Reykjavík/Reykjavik=0.1;Nairobi=0.1;Lima=0.1;Wellington=0.1;Santiago/Santiago de Chile=0.1;Bogotá/Bogota=0.1;Havana/Havanna/La Habana=0.1;Jakarta/Yakarta=0.08;Manila=0.08;Vaduz=0.05;Luxembourg/Luxemburg=0.05;Bratislava=0.05;Ljubljana=0.05;Zagreb=0.05;Belgrade/Belgrad=0.05;Bucharest/Bukarest=0.05;Sofia=0.05;Tallinn=0.05;Riga=0.05;Vilnius=0.05;Minsk=0.05;Chișinău/Chisinau=0.05;Tirana=0.05;Podgorica=0.05;Sarajevo=0.05;Skopje=0.05;Valletta=0.05;Nicosia/Nikosia=0.05;Andorra la Vella=0.05;Tehran/Teheran=0.06;Baghdad/Bagdad=0.06;Riyadh/Riad=0.05;Doha=0.06;Abu Dhabi=0.08;Islamabad=0.05;Kabul=0.06;Kathmandu=0.05;Thimphu=0.05;Ulaanbaatar/Ulan Bator=0.05;Hanoi=0.05;Kuala Lumpur=0.05;Singapore/Singapur=0.1;Addis Ababa/Addis Abeba=0.05;Accra=0.05;Dakar=0.05;Abuja=0.05;Pretoria=0.06;Windhoek=0.05;Rabat=0.05;Tunis=0.05;Algiers/Algier=0.05;Caracas=0.05;Quito=0.05;Sucre=0.05;La Paz=0.05;Montevideo=0.05;Asunción=0.05;Suva=0.05;Antananarivo=0.05;Ouagadougou=0.05;Bishkek/Bischkek=0.05;Tashkent/Taschkent=0.05;Astana=0.05;Dushanbe/Duschanbe=0.05;Ashgabat/Aschgabat=0.05;Baku=0.05;Tbilisi/Tiflis=0.05;Yerevan/Jerewan=0.05;Beirut=0.05;Damascus/Damaskus=0.05;Amman=0.05;Muscat/Maskat=0.05;Sanaa=0.05;Khartoum/Khartum=0.05;Kinshasa=0.05;Luanda=0.05;Harare=0.05;Lusaka=0.05;Maputo=0.05;Kampala=0.05;Kigali=0.05;Dodoma=0.05;Ngerulmud=0.05;Funafuti=0.05;Port Moresby=0.05;Nuku'alofa=0.05"]
 ];
 const TIERS=[
- {n:"Orbit",min:6,p:10,c:"#8fd3ff",e:"🛰️"},
- {n:"Planetary",min:1.5,p:30,c:"#7ef0c0",e:"🪐"},
- {n:"Interstellar",min:0.5,p:60,c:"#c3a6ff",e:"✨"},
- {n:"Galactic",min:0.15,p:85,c:"#ff8fc7",e:"🌌"},
- {n:"Singularity",min:0,p:100,c:"#ffd36b",e:"🕳️"}];
+ {n:"Orbit",min:6,p:10,c:"#8fd3ff"},
+ {n:"Planetary",min:1.5,p:30,c:"#7ef0c0"},
+ {n:"Interstellar",min:0.5,p:60,c:"#c3a6ff"},
+ {n:"Galactic",min:0.15,p:85,c:"#ff8fc7"},
+ {n:"Singularity",min:0,p:100,c:"#ffd36b"}];
 const WAY=[
  {at:0,n:"Earth",d:"home",k:"earth",r:0},
  {at:30,n:"The Moon",d:"about 1.3 light-seconds away",k:"moon",r:0},
@@ -458,11 +459,13 @@ function render(){
  const nx=$("next");if(nx)setTimeout(()=>nx.focus(),50);
 }
 const tierRows=()=>TIERS.map(t=>`<div class="tier"><b style="color:${t.c}">${t.n}</b><span><i style="width:${t.p}%;background:${t.c}"></i></span><em>${t.p}</em></div>`).join("");
-const emo=res=>res.map(r=>r.tier<0?"⬛":TIERS[r.tier].e).join("");
+const SQ=["\u{1F7E6}","\u{1F7E9}","\u{1F7EA}","\u{1F7E5}","\u{1F7E8}"],MISS="\u2B1B";
+const shareSq=res=>res.map(r=>r.tier<0?MISS:SQ[r.tier]).join("");
+const chips=tiers=>`<span class="chips" role="img" aria-label="${tiers.map(t=>t<0?"missed":TIERS[t].n).join(", ")}">${tiers.map(t=>`<i style="background:${t<0?"#3b2f6b":TIERS[t].c}"></i>`).join("")}</span>`;
 function home(){const db=store.get(),done=db.days[S.day];return `<div class="card mini"><h2>The rarer the answer, the farther you fly.</h2>
 <p class="lead">7 questions, 25 seconds each. Give a correct answer few others would think of. Every point carries you further from Earth.</p>
 <div class="row">${done?`<button class="go" id="practice">Practice flight</button>`:`<button class="go" id="start">Launch</button><button class="go alt" id="practice">Practice flight</button>`}</div>
-${done?`<p class="lead">Today you reached <b>${esc(WAY[wpAt(done.score)].n)}</b> · ${done.score} pts<br>${done.tiers.map(t=>t<0?"⬛":TIERS[t].e).join("")}</p>`:""}
+${done?`<p class="lead">Today you reached <b>${esc(WAY[wpAt(done.score)].n)}</b> · ${done.score} pts<br>${chips(done.tiers)}</p>`:""}
 <details><summary>How scoring works</summary><div class="tiers">${tierRows()}</div>
 <p class="note">Answer in any language: “Möhre”, “zanahoria” and “carotte” all count as Carrot. Wrong guesses cost ${PEN} points, near-misses get a “Did you mean …?”.</p>
 <p class="note">Prototype · answer frequencies are estimated sample values, not real player data.</p></details></div>`}
@@ -487,12 +490,12 @@ ${t?`<div class="rhead"><span class="badge" style="background:${t.c}">${t.n}</sp
 <div class="bars">${top.map(x=>`<div class="bar ${x.name===r.name?"me":""}"><span>${esc(x.name)}</span><span class="t"><i style="width:${Math.max(2,x.pct/mx*100)}%"></i></span><em>${fmt(x.pct)}%</em></div>`).join("")}</div>
 ${pk.length?`<p class="rare">Rare finds: <b>${pk.map(esc).join("</b>, <b>")}</b></p>`:""}</div><div></div>
 <div class="answer"><button class="go wide" id="next">${S.i+1<ROUNDS?"Next question":"See where you ended up"}</button></div></div>`}
-function shareText(){const sc=score();return `Far Out ${S.mode==="daily"?"#"+S.day:"practice"} · ${sc}/${ROUNDS*100}\nReached: ${WAY[wpAt(sc)].n}\n${emo(S.res)}`}
+function shareText(){const sc=score();return `Far Out ${S.mode==="daily"?"#"+S.day:"practice"} · ${sc}/${ROUNDS*100}\nReached: ${WAY[wpAt(sc)].n}\n${shareSq(S.res)}`}
 function streak(db){let n=0,d=S.day;if(!db.days[d])d--;while(db.days[d]){n++;d--}return n}
 function end(){const sc=score(),db=store.get(),z=wpAt(sc),w=WAY[z];return `<div class="card mini"><small class="kick">${S.mode==="daily"?`Mission #${S.day} · you reached`:"Practice flight · you reached"}</small>
 <h2 class="big">${esc(w.n)}</h2><p class="lead">${w.k==="earth"?"You never left the launch pad.":esc(w.d)+" from Earth"}</p>
 <div class="score"><b>${sc}</b><span>of ${ROUNDS*100} pts${S.mode==="daily"?` · streak ${streak(db)}`:" · not counted"}</span></div>
-<div class="share">${emo(S.res)}</div>
+<div class="share">${chips(S.res.map(r=>r.tier))}</div>
 <div class="row">${z>0?`<button class="go" id="lookback">Look back to Earth</button>`:""}<button class="go ${z>0?"alt":""}" id="copy">Copy result</button></div>
 <div id="copyOut"></div>
 <details><summary>Your answers</summary><div class="bars">${S.res.map(r=>`<div class="bar"><span>${r.name?esc(r.name):"missed"}</span><span class="t"><i style="width:${r.pts}%;background:${r.tier<0?"#444":TIERS[r.tier].c}"></i></span><em>${r.pts}</em></div>`).join("")}</div></details>
