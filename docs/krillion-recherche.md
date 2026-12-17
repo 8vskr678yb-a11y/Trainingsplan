@@ -170,3 +170,11 @@ Spielbarer Prototyp in [`farout/index.html`](../farout/index.html), eine eigenst
   - Kultur & Unterhaltung: Superheld, Disney/Pixar-Film, Maler, Komponist, griechische Gottheit, Harry-Potter- und Star-Wars-Figur, Märchen, Beatles-Song, Musikgenre, Tanzstil, olympische Sportart, Pokémon, Videospielreihe, römischer Kaiser, Shakespeare-Figur.
   - Alltag: Kleidung, Schulfach, Handwerkzeug, Möbel, Fahrzeug, geometrische Form, Maßeinheit, Stoff, Spielzeug, Schuh, Währung, Waffe, Kartenspiel, Kampfkunst, Boot/Schiff.
 - **Vor dem Start:** prüfen, ob der Name „Far Out“ frei ist. Eine Suche ergab eine bestehende App „Farout – Krillion Trivia Dive“ von einem anderen Anbieter, der Name ist also wahrscheinlich schon belegt.
+- **Detail-Pass Planeten:**
+  - Atmosphären-Rand bei Erde, Neptun, Mars, Jupiter, Saturn und Pluto (blauer Dunst).
+  - Stadtlichter auf der Nachtseite der Erde.
+  - Mond mit Kratern samt Schattenkante und einem Strahlenkrater.
+  - Mars mit Valles-Marineris-Canyon, Olympus Mons und unregelmäßiger Polkappe.
+  - Jupiter mit weißen Ovalen, Bandkanten und Girlanden.
+  - Neptun mit hellen Zirruswolken.
+  - Das JADES-Deep-Field blendet jetzt rund aus statt mit eckigem Rahmen.
