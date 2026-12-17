@@ -158,7 +158,7 @@ Spielbarer Prototyp in [`farout/index.html`](../farout/index.html), eine eigenst
   - Interstellar: Streifen in der Stufenfarbe und eine Funkenspur hinter der Rakete.
   - Galactic: dazu dickere Streifen, Kamerawackeln und ein farbiges Leuchten am Rand.
   - Intergalactic: dazu Regenbogen-Hyperraum, Lichtblitz, Schockwellen-Ringe und ein Funkenkranz bei der Ankunft.
-  - Singularity: Vor der Rakete öffnet sich ein Schwarzes Loch, zieht die Sterne spiralförmig an und verschluckt die Rakete. Nach einem weißen Blitz wird sie in den Hyperraum geschleudert. Erst dann erscheint die Einblendung, und bei der Ankunft gibt es einen großen Funkenkranz.
+  - Singularity: eine Reise durch die Raumzeit. Erst verlässt die Rakete den alten Ort. Im leeren Raum davor öffnet sich ein **Wurmloch**: hell und kühl, mit wirbelndem Inneren und leuchtendem Rand, bewusst anders als das schwarz-orange Schwarze Loch beim galaktischen Zentrum. Die Rakete taucht hinein, es blitzt, und sie fliegt seitlich durch den wogenden Schlund. Am Ziel spuckt ein zweites Wurmloch sie aus und schließt sich mit Schockwellen. Bei der Ankunft gibt es einen Funkenkranz.
 - **Antwortpools:** Jede Antwort hat einen ausdrücklichen Anteil, und pro Frage summieren sich die Anteile auf rund 99 %. Häufige Antworten wurden angehoben (Soccer 33 %, Guitar 27 %, Eagle 17 %). Alltägliche Antworten liegen bei mindestens 1 %, der seltene Rest bei 0,05–0,15 %. So landen Durchschnittsantworten wie Duck oder Swan bei 30 statt 100 Punkten.
 - Strenger Abgleich mit „Did you mean …?“, −5 Punkte pro Fehlversuch, Plural-Erkennung („dolphins“ → Dolphin).
 - Teilbare Ergebniskarte, Streak, Flight Log, Übungsflüge, „Missing? Suggest it“.

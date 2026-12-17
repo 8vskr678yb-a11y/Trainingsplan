@@ -141,7 +141,7 @@ textarea{width:100%;font:inherit;background:var(--void);color:var(--ink);border:
 .mini .share{margin:8px 0 0}
 .badge.sing{background:linear-gradient(90deg,#fff,#ffd36b,#ff8fc7,#8fd3ff,#fff)!important;background-size:300% 100%!important;animation:shine 2.4s linear infinite;color:#140f2e}
 @keyframes shine{to{background-position:300% 0}}
-.banner.sing{animation:pop .7s 2s both}
+.banner.sing{animation:pop .7s 2.4s both;background:radial-gradient(closest-side,rgba(11,8,32,.85),rgba(11,8,32,.6) 70%,rgba(11,8,32,0));padding:18px 48px;border-radius:40px;justify-self:center}
 .banner.sing h2{color:#fff;text-shadow:0 0 18px #ffd36b,0 0 42px #ff8fc7,0 3px 0 var(--void)}
 .singtxt{color:#fff;text-shadow:0 0 10px #ffd36b}
 .chips i.sing{box-shadow:0 0 0 2px #ffd36b,0 0 10px #fff}
@@ -319,6 +319,7 @@ function line(x0,y0,x1,y1,col,dens){x0|=0;y0|=0;x1|=0;y1|=0;b.fillStyle=col;cons
 // ---- rich deep-space pixel art ----
 function fs(k,u,v){const f=F[k],x=(((u%1)+1)%1)*FW,y=Math.max(0,Math.min(FH-1.001,v*FH)),x0=x|0,y0=y|0,tx=x-x0,ty=y-y0,x1=(x0+1)%FW,a=f[y0*FW+x0],b2=f[y0*FW+x1],c2=f[(y0+1)*FW+x0],d2=f[(y0+1)*FW+x1];return a+(b2-a)*tx+(c2-a)*ty+(a-b2-c2+d2)*tx*ty}
 const RAMP={
+ worm:ramp(["#0b0820","#1c1450","#2e2a8a","#3f5fc8","#4fa8e8","#7ef0ff","#c8fbff","#ffffff"]),
  hyd:ramp(["#12081f","#2a0f3d","#4d1452","#7a1d5c","#b02a5e","#e04a5e","#ff7a6b","#ffb08a","#ffe0c0"]),
  oxy:ramp(["#123a4a","#1f6f78","#3fb0b0","#8fe8d8","#e8fff8"]),
  warm:ramp(["#1a1030","#3a2050","#6b3a60","#b0705a","#e6b27a","#ffe0a8","#fff8e0"]),
@@ -425,51 +426,75 @@ function drawBody(k,x,y,R){x|=0;y|=0;R=Math.max(2,Math.round(R));const t=T,big=W
   if(k==="pluto")sparkle(BW*.07,BH*.12,4,"#fff1b8");
   const p=pplanet(k,RR,rot,k==="saturn");b.drawImage(p.o,x-p.h,y-p.h)}
  else drawDeep(k,x,y,Math.round(R*big))}
+// Wormhole: bright, cold, swirling portal with a glimpse of other stars (unlike the black hole: no shadow, no hot disk)
+function wormhole(cx,cy,r){r=Math.max(2,Math.round(r));const S=Math.round(r*3.6),{o,g}=sc(S,S),id=g.createImageData(S,S),d=id.data,h=S/2;
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){const dx=x-h+.5,dy=y-h+.5,dd=Math.hypot(dx,dy)/r;let col=-1;
+  if(dd<1){const a=Math.atan2(dy,dx),tw=a/6.283+.55/(dd+.18)-T*.5,v=fs("cl",((tw%1)+1)%1,dd*.9);let I=.15+v*.75*(.4+dd*.7)+(1-dd)**3*.5;
+   if(((x*73856093^y*19349663)>>>0)%97===0&&dd>.25)I=1;col=q(Math.min(1,I),RAMP.worm,x,y)}
+  else if(dd<1.14){const v=fs("m",(Math.atan2(dy,dx)/6.283+T*.2+1)%1,.5);col=q(.8+.2*v,RAMP.worm,x,y)}
+  else if(dd<1.75){const f=(1.75-dd)/.61,v=fs("m",(Math.atan2(dy,dx)/6.283-T*.15+1)%1,dd*.4);if(bay(x,y)<f*f*(.5+.6*v))col=q(.35+f*.4,RAMP.worm,x,y)}
+  if(col!==-1)put(d,(y*S+x)*4,col)}
+ g.putImageData(id,0,0);b.drawImage(o,cx-(S>>1),cy-(S>>1))}
+// Side view of the wormhole's throat: rippling walls above and below, the ship flies through the middle
+let tunTex=null;
+function tunnel(cy){cy=cy|0;if(!tunTex||tunTex.width!==BW||tunTex.height!==BH||tunTex.cy!==cy){const hh=Math.max(cy,BH-cy);const {o,g}=sc(BW,BH),id=g.createImageData(BW,BH),d=id.data;
+  for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){const u=x/BW,v=(y-cy)/hh*1.15,wb=.5+.08*Math.sin(u*6.283*2)+.04*Math.sin(u*6.283*5),av=Math.abs(v);let I;
+   if(av>wb){const dep=(av-wb)/(1-wb),sw=fs("m",u*3+v*.7,dep*.9),st=.5+.5*Math.sin((u*3+dep*1.2+sw*.6)*6.283*2);I=.22+.55*sw*st*(1-dep*.45)+Math.exp(-(((av-wb)/.035)**2))*.75}
+   else I=.05+.12*fs("cl",u*2,v*.5+.5)*(av/wb);put(d,(y*BW+x)*4,q(Math.min(1,I),RAMP.worm,x,y)===-1?[11,8,32]:q(Math.min(1,I),RAMP.worm,x,y))}
+  g.putImageData(id,0,0);tunTex=document.createElement("canvas");tunTex.cy=cy;tunTex.width=BW;tunTex.height=BH;tunTex.getContext("2d").drawImage(o,0,0)}
+ const off=(T*BW*1.7)%BW|0;b.drawImage(tunTex,-off,0);b.drawImage(tunTex,BW-off,0)}
 function ring(cx,cy,r,col,dens){const n=Math.max(12,r*6|0);b.fillStyle=col;for(let i=0;i<n;i++){const a=i/n*6.283,x=cx+Math.cos(a)*r|0,y=cy+Math.sin(a)*r|0;if(bay(x,y)<dens)b.fillRect(x,y,1,1)}}
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  if(scene.p<1){scene.p=Math.min(1,scene.p+dt/scene.dur);if(scene.p>=1){label();if(scene.fx>=4)scene.burst=T}}const p=scene.p,fl=p<1;
  // Effects grow with the tier of the answer: -1/0 plain, 2 coloured streaks + trail, 3 thick streaks + shake + glow, 4 hyperspace flash + shockwave, 5 singularity.
- const fx=fl&&!RM?scene.fx:-1,FX=Math.max(0,fx),TC=fx>=0?TIERS[fx].c:"#fff",sing=fx===SING&&!scene.cruise,S0=.3;
+ const fx=fl&&!RM?scene.fx:-1,FX=Math.max(0,fx),TC=fx>=0?TIERS[fx].c:"#fff",sing=fx===SING&&!scene.cruise;
+ // wormhole timeline: A leave (0-.18) · B portal opens ahead in empty space (.16-.34) · C throat (.34-.72) · D exit portal closes, new body arrives (.72-1)
+ const W1=.34,W2=.72,inTun=sing&&p>=W1&&p<W2;
  let warp=RM||!fl?0:Math.min(1,p/.15,(1-p)/.2)*(scene.cruise?.75:1);
- if(sing)warp=p<S0?0:Math.min(1,(p-S0)/.08,(1-p)/.2);
- const P=place(),bob=RM?0:Math.round(Math.sin(T*1.6)),off=P.R*3.4,hx=BW*.74,hy=P.y,hr=sing&&p<S0+.06?3+Math.min(1,p/S0)*P.R*.32:0;
- b.drawImage(bgImg,0,0);
+ if(sing)warp=p<.2?Math.min(1,p/.06,(.2-p)/.05):inTun?1:p>=W2?Math.max(0,1-(p-W2)/.12)*.6:0;
+ const P=place(),bob=RM?0:Math.round(Math.sin(T*1.6)),off=P.R*3.4,wmax=P.R*.85,ex1=BW*.68,ex2=BW*.3;
+ const sm0=(t)=>t<=0?0:t>=1?1:t*t*(3-2*t);
+ if(inTun)tunnel(P.y);else b.drawImage(bgImg,0,0);
  const sm=1+FX*.14,lm=1+FX*.4,dr=scene.dir;
  for(const s of stars){const dep=s.k===0?.45:s.k===1?.7:s.k===2?1:1.3;
-  if(hr>0){const dx=hx-s.x,dy=hy-s.y,d=Math.hypot(dx,dy)+1,pull=Math.min(1,p/S0)*BW*2.2/d;s.x+=(dx/d*pull+dy/d*pull*.6)*dt*dep;s.y+=(dy/d*pull-dx/d*pull*.6)*dt*dep;if(d<hr*1.2){s.x=Math.random()*BW;s.y=Math.random()<.5?0:BH-1}
-   line(s.x,s.y,s.x-dx/d*3*dep,s.y-dy/d*3*dep,s.k===0?"#6a6290":s.c,1);continue}
+  if(inTun&&Math.abs(s.y-P.y)>Math.max(P.y,BH-P.y)*.4){if(warp>.05){s.x-=BW*1.6*dep*dt;if(s.x<-4)s.x+=BW+8}continue}
   if(warp>.05){const v=BW*1.25*warp*dep*sm;s.x-=v*dt*dr;if(s.x<-4){s.x+=BW+8;s.y=Math.random()*BH|0}else if(s.x>BW+4){s.x-=BW+8;s.y=Math.random()*BH|0}
    if(s.k===0){px(s.x,s.y,FX>=4?RAINBOW[(s.y/5+T*6|0)%8]:"#6a6290");continue}
    const L=Math.max(1,v*.035*lm|0),col=FX>=4?RAINBOW[(s.y/4+T*10|0)%8]:FX>=2&&s.k>=2?TC:s.c,x0=dr>0?s.x|0:(s.x|0)-L,y0=s.y|0;b.fillStyle=col;b.fillRect(x0,y0,L,1);if(FX>=3&&s.k>=2){b.globalAlpha=.5;b.fillRect(dr>0?x0:x0+L*.3|0,y0+1,L*.7|0,1);b.globalAlpha=1}if(s.k>=2)px(s.x,s.y,"#fff");continue}
   const tw=Math.sin(T*s.sp+s.ph);if(s.k===0){if(tw>-.6)px(s.x,s.y,tw>.5?s.c:"#6a6290")}else if(s.k===1)px(s.x,s.y,s.c);else if(s.k===2){px(s.x,s.y,"#fff");if(tw>.2)sparkle(s.x,s.y,1,s.c)}else sparkle(s.x,s.y,tw>.4?3:tw>-.3?2:1,s.c)}
  if(fl&&!scene.cruise){
   const ex=dr>0?-off:BW+off,en=dr>0?BW+off:-off;
-  if(p<.42){const e=(p/.42)**2;drawBody(WAY[scene.from].k,P.x+e*(ex-P.x),P.y,P.R*(sing?1-.5*Math.min(1,p/S0):1))}
+  if(sing){if(p<.17){const e=(p/.17)**2;drawBody(WAY[scene.from].k,P.x+e*(ex-P.x),P.y,P.R)}else if(p>=W2){const e=1-(1-(p-W2)/(1-W2))**3;drawBody(WAY[scene.cur].k,en+e*(P.x-en),P.y,P.R)}}
+  else if(p<.42){const e=(p/.42)**2;drawBody(WAY[scene.from].k,P.x+e*(ex-P.x),P.y,P.R)}
   else if(p>.5){const e=1-(1-(p-.5)/.5)**3;drawBody(WAY[scene.cur].k,en+e*(P.x-en),P.y,P.R)}}
  else if(fl&&scene.cruise)drawBody(WAY[scene.cur].k,P.x-Math.sin(p*Math.PI)*P.R*.35,P.y,P.R);
  else drawBody(WAY[scene.cur].k,P.x,P.y,P.R);
- // singularity: a black hole opens ahead, swallows the rocket, then spits it into hyperspace
- if(hr>0)blackHole(hx,hy,hr);
+ // singularity: entry portal ahead, exit portal behind
+ if(sing&&p>.16&&p<W1+.03)wormhole(ex1,P.y,wmax*sm0((p-.16)/.1)*(p>W1?1-(p-W1)/.03:1)+1);
+ if(sing&&p>=W2-.01&&p<.9)wormhole(ex2,P.y,wmax*(1-sm0((p-W2)/.16))+1);
  // rocket: parks next to the body, moves to the centre line while flying
  const park=S&&(S.view==="play"||(W>=900&&S.view!=="back"))?[P.x-P.R*1.5-22,P.y-5]:W>=900?[P.x+P.R*.75,P.y+P.R*.95]:[P.x+P.R*.9,P.y+P.R*.55],flyP=[BW*.5-11,P.y-5],k=warp<1?warp*warp*(3-2*warp):1;
  let rx=park[0]+(flyP[0]-park[0])*k,ry=park[1]+(flyP[1]-park[1])*k+bob,show=true;
- if(sing&&p<S0){const e=Math.min(1,p/S0)**2.2;rx=park[0]+(hx-11-park[0])*e;ry=park[1]+(hy-5-park[1])*e;show=p<S0*.93}
- else if(sing&&p<S0+.1){const e=(p-S0)/.1;rx=hx-11+(flyP[0]-hx+11)*e;ry=flyP[1];}
+ if(sing){const cy=P.y-5;
+  if(p<.2){const e=sm0(p/.08);rx=park[0]+(flyP[0]-park[0])*e;ry=park[1]+(flyP[1]-park[1])*e}
+  else if(p<W1){const e=sm0((p-.2)/(W1-.2));rx=flyP[0]+(ex1-11-flyP[0])*e*e;ry=cy;show=p<W1-.015}
+  else if(inTun){rx=BW*.42-11+Math.sin(T*3)*3;ry=cy+Math.round(Math.sin(T*5)*2)}
+  else{const e=sm0((p-W2)/.2);rx=ex2-11+(park[0]-ex2+11)*e;ry=cy+(park[1]-cy)*e+bob}}
  const shk=FX>=3&&warp>.5?(fx===SING?2:1):0,sx=shk?Math.round((Math.random()*2-1)*shk):0,sy=shk?Math.round((Math.random()*2-1)*shk):0;
  // trail particles
- if(FX>=2&&warp>.3){for(let i=0;i<FX;i++)parts.push({x:rx+(dr>0?2:19),y:ry+5+(Math.random()*4-2),vx:-dr*BW*(.4+Math.random()*.5)*warp,vy:(Math.random()-.5)*8,l:.5+Math.random()*.4,c:Math.random()<.5?"#fff":FX>=4?RAINBOW[Math.random()*8|0]:TC})}
+ if(FX>=2&&warp>.3&&show){for(let i=0;i<FX;i++)parts.push({x:rx+(dr>0?2:19),y:ry+5+(Math.random()*4-2),vx:-dr*BW*(.4+Math.random()*.5)*warp,vy:(Math.random()-.5)*8,l:.5+Math.random()*.4,c:Math.random()<.5?"#fff":FX>=4?RAINBOW[Math.random()*8|0]:TC})}
  parts=parts.filter(q=>(q.l-=dt)>0);for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;px(q.x,q.y,q.c);if(FX>=4&&q.l>.5)px(q.x+1,q.y,q.c)}
  if(show)rocket(rx,ry,warp>.05?8+warp*(16+FX*3)+(Math.random()*3|0):3+((T*12|0)%2)+(Math.random()<.2?1:0),dr);
  // shockwave rings
- if(FX>=4&&fl){const t0=sing?S0:.06,a=(p-t0)*scene.dur;if(a>0&&a<.9){const cx=sing?hx:rx+11;for(let j=0;j<(sing?3:2);j++){const rr=(a-j*.12)*BW*.6;if(rr>2)ring(cx,P.y,rr,j?TC:"#fff",.7-a*.6)}}}
+ if(FX>=4&&fl){const t0=sing?W2:.06,a=(p-t0)*scene.dur;if(a>0&&a<.9){const cx=sing?ex2:rx+11;for(let j=0;j<(sing?3:2);j++){const rr=(a-j*.12)*BW*.6;if(rr>2)ring(cx,P.y,rr,j?TC:"#fff",.7-a*.6)}}}
  // arrival burst for the top tiers
  const ba=T-scene.burst;if(ba>=0&&ba<1.4){const n=fx===SING||scene.lastFx===SING?22:14,R0=P.R*(1.15+ba*1.6);for(let i=0;i<n;i++){const a=i/n*6.283+ba*.6;sparkle(P.x+Math.cos(a)*R0,P.y+Math.sin(a)*R0*.85,ba<.7?3:2,RAINBOW[i%8])}}
  if(fl)scene.lastFx=scene.fx;
  c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;c.drawImage(buf,sx*PS,sy*PS,BW*PS,BH*PS);
  // glow, tint and flashes on top
  if(FX>=3&&warp>0){const g=c.createRadialGradient(cv.width/2,cv.height/2,Math.min(cv.width,cv.height)*.3,cv.width/2,cv.height/2,Math.max(cv.width,cv.height)*.75);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,TC+(fx===SING?"55":"33"));c.globalAlpha=warp;c.fillStyle=g;c.fillRect(0,0,cv.width,cv.height);c.globalAlpha=1}
- let fa=0;if(FX>=4&&fl){const t0=sing?S0:.05;fa=Math.max(0,1-Math.abs(p-t0)*scene.dur/(sing?.35:.22))*(sing?1:.55)}
- if(sing&&p<S0)fa=Math.max(fa,0);if(ba>=0&&ba<.3&&scene.lastFx===SING)fa=Math.max(fa,(.3-ba)/.3*.7);
+ let fa=0;if(FX>=4&&fl&&!sing)fa=Math.max(0,1-Math.abs(p-.05)*scene.dur/.22)*.55;
+ if(sing)fa=Math.max(0,1-Math.abs(p-W1)*scene.dur/.3,.8-Math.abs(p-W2)*scene.dur/.3);if(ba>=0&&ba<.3&&scene.lastFx===SING)fa=Math.max(fa,(.3-ba)/.3*.7);
  if(fa>0){c.fillStyle=`rgba(255,250,235,${fa.toFixed(3)})`;c.fillRect(0,0,cv.width,cv.height)}
  requestAnimationFrame(frame)}
 function label(){const w=WAY[scene.cur],P=place();$("placeN").textContent=w.n;$("placeD").textContent=w.k==="earth"?"Starting point":w.d+" from Earth";const pl=$("place");const off=["orion","core","andromeda","edge","oort","alpha"].includes(w.k)?1.62:1.62;pl.style.left=P.x*SC+"px";pl.style.top=Math.min(H-60,(P.y+P.R*off)*SC)+"px";pl.style.visibility=scene.p<1||(S&&S.view!=="stats")?"hidden":"visible"}
@@ -574,7 +599,7 @@ const RKT=`<svg viewBox="0 0 10 5" aria-hidden="true"><path fill="#1a1233" d="M1
 function flight(){const r=S.res[S.i],t=r.tier>=0?TIERS[r.tier]:null,sg=r.tier===SING;
  return `<div class="game">${topbar(score()-r.pts)}<div class="banner ${sg?"sing":""}" id="banner" aria-live="polite">${t?`<span class="badge ${sg?"sing":""}" style="background:${t.c}">${t.n}</span><h2>${esc(r.name)}</h2>${sg?`<small>You found the one hidden answer</small>`:""}<b class="pts" style="color:${sg?"#fff":t.c}">+${r.pts}</b>`:`<h2>Out of fuel</h2><b class="pts">+0</b>`}</div><div></div>
 <div class="answer"><p class="hint">Tap anywhere to skip</p></div></div>`}
-function fly(){const r=S.res[S.i],to=score(),from=to-r.pts,a=wpAt(from),z=wpAt(to),jump=z!==a,fx=r.tier,dur=RM?.5:fx===SING?(jump?6:3.4):(jump?Math.min(4.2,2.6+(z-a-1)*.5):1.7)+Math.max(0,fx)*.3;
+function fly(){const r=S.res[S.i],to=score(),from=to-r.pts,a=wpAt(from),z=wpAt(to),jump=z!==a,fx=r.tier,dur=RM?.5:fx===SING?(jump?6.8:3.4):(jump?Math.min(4.2,2.6+(z-a-1)*.5):1.7)+Math.max(0,fx)*.3;
  S.phase="flight";render();travel(z,false,dur);scene.fx=fx;
  const t0=performance.now();let done=false;
  FL={skip(){if(done)return;scene.p=Math.max(scene.p,.999);}};
