@@ -585,7 +585,7 @@ function stats(){const db=store.get(),v=Object.values(db.days),cnt=Array(TIERS.l
 <p class="note">${db.sugg.length} answer${db.sugg.length===1?"":"s"} suggested${db.sugg.length?": "+db.sugg.slice(-8).map(s=>esc(s.a)).join(", "):""}. In the full game they go to a review queue.</p></div>`}
 
 function begin(mode){S=fresh();S.mode=mode;S.seed=Date.now()%1e9;S.qs=pick(mode==="daily"?rng(S.day*7919):rng(Date.now()%1e9));S.view="play";travel(0,true);startQ()}
-function startQ(){S.sing=S.sing||[];S.sing[S.i]=singOf(Q[S.qs[S.i]],(S.mode==="daily"?S.day*977:S.seed||1)+S.qs[S.i]*131);S.left=SECS+3;S.phase="pre";S.wrong=0;S.near=null;S.fb="";render();tick()}
+function startQ(){S.sing=S.sing||[];S.sing[S.i]=singOf(Q[S.qs[S.i]],S.day*977+S.qs[S.i]*131);S.left=SECS+3;S.phase="pre";S.wrong=0;S.near=null;S.fb="";render();tick()}
 function tick(){clearInterval(timer);let lt=performance.now();timer=setInterval(()=>{const now=performance.now();S.left-=(now-lt)/1000;lt=now;
  if(S.phase==="pre"){const ck=$("clock");if(S.left<=SECS){S.phase="play";render()}else if(ck)ck.textContent=Math.max(1,Math.ceil(S.left-SECS));return}
  if(S.phase!=="play"){clearInterval(timer);return}
