@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Far Out</title>
+<meta name="claude:search" content="Far Out is a daily trivia game where rare answers score more points. You answer seven open questions with 25 seconds each, and every point carries your ship further from Earth, past the Moon, Saturn and Alpha Centauri to the Orion Nebula, Andromeda and the edge of the observable universe. An animated space scene with a warp-speed starfield, planets and galaxies. Similar to Pointless or rarest-answer quiz games; answers in other languages count too.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f2f4ff;--soft:#aab2d6;--gold:#ffd36b;--panel:rgba(6,8,22,.78);--line:rgba(190,200,255,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#02030a}
+body{color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0;font-weight:700}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block}
+.app{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;align-items:center;gap:12px;padding:12px max(16px,4vw);max-width:1400px;width:100%;margin:0 auto}
+header h1{font-size:26px;display:flex;align-items:center;gap:10px}
+header h1 svg{width:30px;height:30px}
+header .day{color:var(--soft);font-weight:600}
+header nav{margin-left:auto;display:flex;gap:8px}
+.ghost{background:rgba(6,8,22,.5);color:var(--ink);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;font-weight:600}
+.ghost:hover{background:rgba(255,255,255,.08)}
+.stage{overflow-y:auto;padding:8px max(16px,4vw) 32px;max-width:1400px;width:100%;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,2.6vw,30px);max-width:580px}
+#place{position:fixed;transform:translateX(-50%);text-align:center;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+#place b{display:block;font-family:"Space Grotesk";font-size:22px}
+#place span{color:var(--soft);font-size:14px}
+.hero h2{font-size:clamp(36px,5vw,52px)}
+.lead{color:var(--soft);font-size:17px;margin:12px 0 0}
+.go{background:var(--gold);color:#1d1400;border:0;border-radius:14px;min-height:52px;padding:0 26px;font-weight:800;font-size:18px;box-shadow:0 0 28px rgba(255,211,107,.35)}
+.go:hover{filter:brightness(1.06)}
+.go:disabled{opacity:.5;box-shadow:none}
+.go.alt{background:transparent;color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.tiers{display:grid;gap:6px;margin-top:22px}
+.tier{display:grid;grid-template-columns:110px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:15px}
+.tier b{font-weight:800}
+.tier i{display:block;height:8px;border-radius:6px}
+.tier em{font-style:normal;text-align:right;font-weight:800}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+.route{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px;position:relative;height:16px}
+.route::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;background:var(--line)}
+.route i{position:relative;width:8px;height:8px;border-radius:50%;background:#3a416a}
+.route i.past{background:#8fa2ff}
+.route i.now{width:14px;height:14px;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.where{font-size:14px;color:var(--soft);margin:0 0 14px}
+.where b{color:var(--ink)}
+.qhead{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-weight:600;font-size:14px}
+.q{font-size:clamp(28px,3.6vw,40px);margin:10px 0 18px}
+.fuel{height:12px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}
+.fuel i{display:block;height:100%;background:linear-gradient(90deg,#6f8dff,#9ff0ff);border-radius:8px}
+.fuel.low i{background:linear-gradient(90deg,#ff5f7e,#ffb36b)}
+.fuellbl{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin:6px 0 16px}
+form{display:flex;gap:10px}
+form input{flex:1;font:inherit;font-size:20px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);min-height:52px}
+form input:disabled{opacity:.5}
+.fb{min-height:48px;margin-top:12px;font-weight:600}
+.bad{color:#ff9db0}
+.ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.count{font-family:"Space Grotesk";font-size:56px;color:var(--gold);text-align:center;height:0;position:relative;top:-8px;overflow:visible}
+.badge{display:inline-block;padding:4px 14px;border-radius:999px;font-weight:800;color:#0a0c1c}
+.big{font-size:clamp(36px,5.4vw,54px);margin:10px 0 4px}
+.trans{color:var(--soft);font-size:15px;margin:0}
+.bars{display:grid;gap:6px;margin:18px 0}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .t{height:20px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:6px;background:#6f8dff}
+.bar.me{font-weight:800}.bar.me .t i{background:var(--gold)}
+.bar em{font-style:normal;text-align:right;color:var(--soft)}
+.rare{color:var(--soft);font-size:15px}.rare b{color:var(--ink)}
+.share{font-size:26px;letter-spacing:2px;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.stats div{background:rgba(255,255,255,.05);border-radius:14px;padding:12px}
+.stats b{display:block;font-family:"Space Grotesk";font-size:26px;color:var(--gold);line-height:1.15}
+.stats span{font-size:13px;color:var(--soft)}
+textarea{width:100%;font:inherit;background:rgba(0,0,0,.4);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+@media(max-width:899px){.stage{padding-top:max(26vh,200px)}.card{margin:0 auto}#place{display:none}header .day{display:none}}
+@media(max-width:560px){form{flex-direction:column}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tier{grid-template-columns:96px minmax(0,1fr) 36px}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="place" aria-hidden="true"><b id="placeN"></b><span id="placeD"></span></div>
+<div class="app">
+ <header>
+  <h1><svg viewBox="0 0 30 30" aria-hidden="true"><defs><radialGradient id="pl" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe6a8"/><stop offset="1" stop-color="#c07a2a"/></radialGradient></defs><ellipse cx="15" cy="16" rx="14" ry="4.5" fill="none" stroke="#ffd36b" stroke-width="1.6" transform="rotate(-20 15 16)"/><circle cx="15" cy="15" r="8" fill="url(#pl)"/><path d="M2.4 19.2Q15 22 27.6 12.8" fill="none" stroke="#ffd36b" stroke-width="1.6"/></svg>Far Out</h1>
+  <span class="day" id="dayLbl"></span>
+  <nav><button class="ghost" id="homeBtn">Home</button><button class="ghost" id="statsBtn">Stats</button></nav>
+ </header>
+ <div class="stage" id="stage"></div>
+</div>
+
+<script>
+{
+// ---------- Data: English answers, other languages as aliases ----------
+const RAW=[
+["Name a country in Europe.","France/Frankreich/Francia=14;Germany/Deutschland/Alemania/Allemagne/Germania=12;Italy/Italien/Italia/Italie=11;Spain/Spanien/España/Espagne/Spagna=10;United Kingdom/UK/England/Great Britain/Britain/Vereinigtes Königreich/Großbritannien/Reino Unido/Royaume-Uni=9;Ireland/Irland/Irlanda/Irlande=4;Greece/Griechenland/Grecia/Grèce=4;Portugal=3.5;Switzerland/Schweiz/Suiza/Suisse/Svizzera=3.5;Netherlands/Holland/Niederlande/Países Bajos/Pays-Bas=3.5;Sweden/Schweden/Suecia/Suède=3;Norway/Norwegen/Noruega/Norvège=2.5;Poland/Polen/Polonia/Pologne=2.5;Austria/Österreich/Autriche=2;Belgium/Belgien/Bélgica/Belgique=2;Denmark/Dänemark/Dinamarca/Danemark=1.8;Finland/Finnland/Finlandia/Finlande=1.3;Ukraine/Ucrania=1.2;Russia/Russland/Rusia/Russie=1;Iceland/Island/Islandia/Islande=0.9;Czech Republic/Czechia/Tschechien=0.9;Hungary/Ungarn/Hungría/Hongrie=0.8;Croatia/Kroatien/Croacia/Croatie=0.8;Romania/Rumänien/Rumanía/Roumanie=0.6;Scotland/Schottland/Escocia/Écosse=0.6;Luxembourg/Luxemburg/Luxemburgo=0.5;Monaco/Mónaco=0.4;Bulgaria/Bulgarien/Bulgarie=0.4;Serbia/Serbien/Serbie=0.35;Slovakia/Slowakei/Eslovaquia/Slovaquie=0.3;Slovenia/Slowenien/Eslovenia/Slovénie=0.3;Liechtenstein=0.3;Wales=0.3;Turkey/Türkiye/Türkei/Turquía/Turquie=0.3;Lithuania/Litauen;Latvia/Lettland;Estonia/Estland;Albania/Albanien;Bosnia and Herzegovina/Bosnia/Bosnien;North Macedonia/Macedonia/Nordmazedonien/Mazedonien;Montenegro;Moldova/Moldau/Moldawien;Belarus/Weißrussland;Andorra;San Marino;Vatican City/Vatican/Vatikan/Vatikanstadt;Malta;Cyprus/Zypern/Chipre;Kosovo"],
+["Name an animal that lives in the ocean.","Shark/Hai/Haifisch/Tiburón/Requin/Squalo=15;Whale/Wal/Ballena/Baleine/Balena=13;Dolphin/Delfin/Delphin/Delfín/Dauphin/Delfino=11;Jellyfish/Qualle/Medusa/Méduse=6;Octopus/Krake/Oktopus/Pulpo/Pieuvre/Polpo=6;Starfish/Sea star/Seestern/Estrella de mar/Étoile de mer=4;Sea turtle/Turtle/Meeresschildkröte/Schildkröte/Tortuga=3.5;Seal/Robbe/Seehund/Foca/Phoque=3;Crab/Krabbe/Cangrejo/Crabe=3;Seahorse/Seepferdchen/Caballito de mar/Hippocampe=2.5;Orca/Killer whale/Schwertwal=2.2;Lobster/Hummer/Langosta/Homard=2;Squid/Tintenfisch/Kalmar/Calamar=2;Blue whale/Blauwal=2;Stingray/Ray/Manta ray/Rochen/Mantarochen/Raya=1.8;Clam/Mussel/Oyster/Muschel/Auster=1.5;Clownfish/Clownfisch/Pez payaso=1.2;Humpback whale/Buckelwal=1;Shrimp/Prawn/Garnele/Camarón/Gamba=1;Tuna/Thunfisch/Atún/Thon=1;Penguin/Pinguin/Pingüino/Manchot=0.8;Sea lion/Seelöwe/León marino=0.6;Sea urchin/Seeigel/Erizo de mar=0.6;Narwhal/Narwal=0.5;Coral/Koralle=0.5;Sperm whale/Pottwal=0.4;Cod/Kabeljau/Dorsch=0.4;Sea cucumber/Seegurke=0.4;Walrus/Walross=0.4;Herring/Hering=0.4;Sea anemone/Anemone/Seeanemone=0.3;Krill=0.3;Moray eel/Moray/Muräne=0.3;Anglerfish/Anglerfisch=0.3;Swordfish/Schwertfisch=0.3;Barracuda/Barrakuda;Mackerel/Makrele;Sardine;Sea otter/Seeotter;Manatee/Dugong/Seekuh;Flounder/Plaice/Scholle/Flunder;Pufferfish/Blowfish/Kugelfisch;Horseshoe crab/Pfeilschwanzkrebs;Hermit crab/Einsiedlerkrebs;Hammerhead shark/Hammerhead/Hammerhai;Whale shark/Walhai;Beluga/Beluga whale/Belugawal;Mantis shrimp/Fangschreckenkrebs;Giant squid/Riesenkalmar;Blobfish;Vampire squid;Sea dragon/Leafy sea dragon;Cuttlefish/Sepia;Nudibranch/Sea slug"],
+["Name a fruit.","Apple/Apfel/Manzana/Pomme/Mela=20;Banana/Banane/Plátano=15;Strawberry/Erdbeere/Fresa/Fraise/Fragola=8;Orange/Apfelsine/Naranja/Arancia=8;Pear/Birne/Pera/Poire=5;Grape/Weintraube/Traube/Uva/Raisin=5;Cherry/Kirsche/Cereza/Cerise/Ciliegia=4;Mango=4;Pineapple/Ananas/Piña=4;Watermelon/Melon/Wassermelone/Melone/Sandía=3;Kiwi=3;Peach/Pfirsich/Melocotón/Pêche/Pesca=2;Blueberry/Heidelbeere/Blaubeere/Arándano/Myrtille=2;Lemon/Zitrone/Limón/Citron=1.5;Raspberry/Himbeere/Frambuesa/Framboise=1.5;Plum/Pflaume/Zwetschge/Ciruela/Prune=1.2;Lime/Limette/Lima=0.8;Apricot/Aprikose/Marille/Albaricoque=0.8;Mandarin/Tangerine/Mandarine=0.8;Pomegranate/Granatapfel/Granada=0.6;Blackberry/Brombeere/Mora=0.5;Papaya=0.5;Passion fruit/Maracuja/Passionsfrucht=0.4;Nectarine/Nektarine=0.4;Lychee/Litchi/Litschi=0.3;Fig/Feige/Higo=0.3;Grapefruit=0.3;Coconut/Kokosnuss/Coco=0.3;Avocado/Aguacate=0.3;Cranberry=0.3;Gooseberry/Stachelbeere;Redcurrant/Currant/Johannisbeere/Ribisel;Quince/Quitte;Persimmon/Kaki;Dragon fruit/Pitaya/Drachenfrucht;Physalis/Cape gooseberry;Star fruit/Carambola/Sternfrucht;Mirabelle;Elderberry/Holunder;Guava/Guave;Durian;Rambutan;Clementine;Kumquat;Jackfruit/Jackfrucht;Pomelo;Mangosteen;Cantaloupe;Honeydew;Date/Dattel;Soursop/Guanabana"],
+["Name a US state.","California/Kalifornien=16;Texas=13;Florida=11;New York=11;Alaska=4;Hawaii=4;Washington=3;Colorado=2.5;Nevada=2;Arizona=2;Ohio=2;Georgia=1.8;Michigan=1.5;Illinois=1.5;Oregon=1.2;Massachusetts=1.2;Louisiana=1;North Carolina=1;Pennsylvania=1;Utah=1;Tennessee=1;Virginia=0.8;New Jersey=0.8;Montana=0.6;Kentucky=0.6;Alabama=0.6;Kansas=0.6;Minnesota=0.6;Wisconsin=0.5;Oklahoma=0.5;Missouri=0.5;Indiana=0.5;Iowa=0.5;Maine=0.5;Idaho=0.4;Wyoming=0.4;Nebraska=0.4;South Carolina=0.4;Arkansas=0.4;Mississippi=0.4;Connecticut=0.3;New Mexico=0.3;Vermont=0.3;Maryland=0.3;West Virginia=0.3;South Dakota=0.2;North Dakota=0.2;New Hampshire=0.2;Rhode Island=0.2;Delaware=0.2"],
+["Name a musical instrument.","Guitar/Electric guitar/Gitarre/E-Gitarre/Guitarra/Guitare/Chitarra=20;Piano/Klavier=17;Violin/Fiddle/Geige/Violine/Violín/Violon/Violino=9;Drums/Drum kit/Drum/Schlagzeug/Batería/Batterie=8;Flute/Flöte/Flauta/Flûte=5;Trumpet/Trompete/Trompeta/Trompette/Tromba=5;Saxophone/Sax/Saxophon/Saxofon/Saxofón=3.5;Recorder/Blockflöte=2;Bass/Bass guitar/Bassgitarre/E-Bass=2;Cello/Violoncello=2;Harp/Harfe/Arpa/Harpe=1.5;Clarinet/Klarinette/Clarinete=1.2;Trombone/Posaune=1;Accordion/Akkordeon/Ziehharmonika/Acordeón=1;Harmonica/Mundharmonika=0.8;Ukulele=0.8;Organ/Orgel/Órgano=0.8;Keyboard/Synthesizer/Synth=0.6;Triangle/Triangel=0.6;Tuba=0.5;Double bass/Upright bass/Kontrabass/Contrabajo=0.4;Xylophone/Xylophon/Xylofon=0.4;Banjo=0.4;French horn/Horn/Waldhorn=0.3;Oboe=0.3;Bassoon/Fagott=0.2;Viola/Bratsche=0.2;Timpani/Kettle drum/Pauke=0.2;Didgeridoo;Bagpipes/Dudelsack;Sitar;Mandolin/Mandoline;Zither;Hammered dulcimer/Dulcimer/Hackbrett;Theremin;Cajon/Cajón;Kalimba/Thumb piano;Glockenspiel;Marimba;Tambourine/Tamburin;Castanets/Kastagnetten;Harpsichord/Cembalo;Pan flute/Panpipes/Panflöte;Bongos/Bongo;Djembe;Lute/Laute;Harmonium;Steelpan/Steel drum/Steeldrum;Cowbell;Ocarina;Erhu;Koto;Tabla"],
+["Name a sport played with a ball.","Soccer/Football/Fußball/Fútbol/Calcio=28;Basketball/Baloncesto/Basket=14;Tennis/Tenis=10;Baseball/Béisbol=6;Volleyball/Voleibol/Volley=6;American football=5;Golf=3.5;Handball/Balonmano=3;Table tennis/Ping pong/Tischtennis=2.5;Rugby=2;Cricket=1.5;Hockey/Field hockey/Feldhockey=1;Bowling/Ten-pin bowling/Kegeln=1;Billiards/Pool/Billard=1;Water polo/Wasserball=0.8;Beach volleyball/Beachvolleyball=0.8;Dodgeball/Völkerball=0.7;Squash=0.6;Softball=0.5;Lacrosse=0.4;Polo=0.3;Kickball=0.3;Futsal=0.2;Fistball/Faustball=0.2;Netball;Korfball/Korbball;Boules/Pétanque/Bocce/Boccia;Croquet/Krocket;Sepak takraw;Padel/Padel tennis;Racquetball;Hurling;Gaelic football;Floorball/Unihockey;Teqball;Pickleball;Snooker;Mini golf/Minigolf;Goalball/Torball;Wallyball;Jai alai/Pelota"],
+["Name a chemical element.","Oxygen/O/Sauerstoff/Oxígeno/Oxygène/Ossigeno=18;Hydrogen/H/Wasserstoff/Hidrógeno/Hydrogène=13;Gold/Au/Oro=8;Carbon/C/Kohlenstoff/Carbono/Carbone=8;Iron/Fe/Eisen/Hierro/Fer=6;Nitrogen/N/Stickstoff/Nitrógeno/Azote=5;Helium/He/Helio=5;Silver/Ag/Silber/Plata/Argent=4;Copper/Cu/Kupfer/Cobre/Cuivre=3;Sodium/Na/Natrium/Sodio=2.5;Uranium/Uran/Uranio=2;Chlorine/Chlor/Cloro=1.5;Calcium/Kalzium/Calcio=1.2;Aluminium/Aluminum=1.2;Lead/Blei/Plomo/Plomb=1.2;Mercury/Quecksilber/Mercurio=1;Zinc/Zink=0.8;Magnesium/Magnesio=0.8;Potassium/Kalium/Potasio=0.8;Lithium/Litio=0.8;Neon/Neón=0.7;Sulfur/Sulphur/Schwefel/Azufre=0.7;Platinum/Platin/Platino=0.6;Plutonium/Plutonio=0.6;Phosphorus/Phosphor/Fósforo=0.5;Silicon/Silicium/Silizium/Silicio=0.5;Titanium/Titan/Titanio=0.5;Nickel/Níquel=0.4;Tin/Zinn/Estaño=0.4;Fluorine/Fluor/Flúor=0.4;Argon/Argón=0.4;Iodine/Iod/Jod/Yodo=0.3;Radium=0.3;Chromium/Chrom/Cromo=0.3;Cobalt/Kobalt=0.25;Manganese/Mangan=0.2;Tungsten/Wolfram=0.2;Beryllium;Boron/Bor;Scandium;Vanadium;Gallium;Germanium;Arsenic/Arsen;Selenium/Selen;Bromine/Brom;Krypton;Rubidium;Strontium;Yttrium;Zirconium/Zirkonium;Niobium/Niob;Molybdenum/Molybdän;Technetium;Ruthenium;Rhodium;Palladium;Cadmium;Indium;Antimony/Antimon;Tellurium/Tellur;Xenon;Caesium/Cesium/Cäsium;Barium;Lanthanum/Lanthan;Cerium/Cer;Neodymium/Neodym;Europium;Gadolinium;Hafnium;Tantalum/Tantal;Rhenium;Osmium;Iridium;Thallium;Bismuth/Bismut/Wismut;Polonium;Astatine/Astat;Radon;Francium;Thorium;Americium;Einsteinium;Nobelium;Oganesson"],
+["Name a vegetable.","Carrot/Karotte/Möhre/Rübli/Mohrrübe/Zanahoria/Carotte/Carota=16;Broccoli/Brokkoli/Brócoli/Brocoli=10;Potato/Kartoffel/Erdapfel/Patata/Papa/Pomme de terre=7;Tomato/Tomate/Paradeiser/Pomodoro=7;Cucumber/Gurke/Pepino/Concombre=6;Lettuce/Salat/Kopfsalat/Lechuga/Laitue=5;Bell pepper/Pepper/Paprika/Pimiento/Poivron=4;Spinach/Spinat/Espinaca/Épinard=4;Onion/Zwiebel/Cebolla/Oignon=3;Corn/Maize/Mais/Maíz/Maïs=3;Pea/Peas/Erbse/Guisante/Petit pois=3;Cauliflower/Blumenkohl/Karfiol/Coliflor/Chou-fleur=2.5;Zucchini/Courgette/Calabacín=2.5;Celery/Sellerie/Apio/Céleri=2;Eggplant/Aubergine/Melanzani/Berenjena=1.5;Cabbage/Kohl/Weißkohl/Kraut/Repollo/Chou=1.5;Asparagus/Spargel/Espárrago=1.2;Pumpkin/Squash/Kürbis/Calabaza=1.2;Green beans/Bean/Bohne/Fisole/Judía=1;Brussels sprouts/Rosenkohl/Kohlsprossen=1;Kale/Grünkohl=0.8;Leek/Lauch/Porree/Puerro/Poireau=0.6;Sweet potato/Süßkartoffel/Batata=0.6;Radish/Radieschen/Rábano=0.6;Beet/Beetroot/Rote Bete/Rote Rübe/Remolacha=0.5;Garlic/Knoblauch/Ajo/Ail=0.5;Artichoke/Artischocke/Alcachofa=0.4;Kohlrabi=0.3;Fennel/Fenchel/Hinojo=0.3;Red cabbage/Rotkohl/Blaukraut=0.3;Okra=0.3;Swiss chard/Chard/Mangold=0.2;Parsnip/Pastinake=0.2;Salsify/Schwarzwurzel;Arugula/Rocket/Rucola/Rauke;Endive/Chicory/Chicorée;Jerusalem artichoke/Sunchoke/Topinambur;Savoy cabbage/Wirsing;Rutabaga/Swede/Steckrübe;Parsley root/Petersilienwurzel;Bok choy/Pak choi;Bamboo shoots/Bambussprossen;Rhubarb/Rhabarber;Ginger/Ingwer;Lentil/Linse;Chickpea/Kichererbse;Edamame;Romanesco;Napa cabbage/Chinese cabbage/Chinakohl;Horseradish/Meerrettich/Kren;Daikon/Rettich;Shallot/Schalotte;Spring onion/Scallion/Green onion/Frühlingszwiebel;Lamb's lettuce/Feldsalat/Vogerlsalat;Watercress/Kresse;Turnip;Yam;Cassava/Yuca"],
+["Name a job.","Teacher/Lehrer/Lehrerin/Profesor/Maestro/Professeur=12;Doctor/Physician/Arzt/Ärztin/Médico/Médecin=12;Police officer/Policeman/Cop/Polizist/Polizistin/Policía=6;Firefighter/Fireman/Feuerwehrmann/Bombero/Pompier=5;Nurse/Krankenschwester/Pfleger/Krankenpfleger/Enfermera/Infirmière=4;Lawyer/Attorney/Anwalt/Rechtsanwalt/Abogado/Avocat=3.5;Chef/Cook/Koch/Köchin/Cocinero/Cuisinier=3;Engineer/Ingenieur/Ingeniero/Ingénieur=3;Pilot/Pilotin/Piloto=3;Programmer/Software engineer/Developer/Software developer/Programmierer/Entwickler/Softwareentwickler=2.5;Baker/Bäcker/Panadero/Boulanger=2;Hairdresser/Barber/Friseur/Frisör/Peluquero/Coiffeur=2;Carpenter/Tischler/Schreiner/Carpintero=1.5;Electrician/Elektriker/Electricista=1.5;Mechanic/Mechaniker/Mecánico=1.5;Cashier/Salesperson/Verkäufer/Vendedor=1.2;Plumber/Klempner/Installateur/Fontanero/Plombier=1;Architect/Architekt/Arquitecto=1;Veterinarian/Vet/Tierarzt/Veterinario=1;Dentist/Zahnarzt/Dentista=1;Farmer/Landwirt/Bauer/Granjero=1;Accountant/Buchhalter=0.8;Bus driver/Busfahrer=0.6;Gardener/Gärtner/Jardinero=0.5;Butcher/Metzger/Fleischer/Fleischhauer/Carnicero=0.5;Mail carrier/Postman/Mailman/Postbote/Briefträger/Cartero=0.5;Journalist/Periodista=0.5;Painter/Maler/Pintor=0.5;Astronaut/Astronauta=0.5;Actor/Actress/Schauspieler=0.5;Bricklayer/Mason/Maurer=0.4;Judge/Richter/Juez=0.4;Waiter/Waitress/Server/Kellner/Camarero=0.4;Pharmacist/Apotheker/Farmacéutico=0.4;Singer/Sänger/Cantante=0.3;Photographer/Fotograf/Fotógrafo=0.3;Roofer/Dachdecker=0.2;Librarian/Bibliothekar/Bibliotecario;Chimney sweep/Schornsteinfeger/Rauchfangkehrer;Midwife/Hebamme/Partera;Optician/Optiker;Watchmaker/Uhrmacher;Goldsmith/Jeweler/Goldschmied;Beekeeper/Imker/Apicultor;Forester/Forest ranger/Förster;Fisherman/Fischer/Pescador;Blacksmith/Schmied/Herrero;Undertaker/Mortician/Bestatter;Notary/Notar;Translator/Interpreter/Dolmetscher/Übersetzer/Traductor;Sommelier;Glazier/Glaser;Farrier/Hufschmied;Archaeologist/Archäologe/Arqueólogo;Conductor/Dirigent;Priest/Pastor/Pfarrer/Priester/Sacerdote;Psychologist/Psychologe/Psicólogo;Physiotherapist/Physical therapist/Physiotherapeut;Speech therapist/Logopäde;Barista;Tattoo artist/Tätowierer;Lifeguard/Rettungsschwimmer;Air traffic controller/Fluglotse;Taxidermist;Locksmith/Schlosser;Cartographer/Kartograf"],
+["Name a part of the human body.","Hand/Mano/Main=13;Head/Kopf/Cabeza/Tête/Testa=11;Arm/Brazo/Bras/Braccio=8;Leg/Bein/Pierna/Jambe/Gamba=8;Foot/Fuß/Pie/Pied/Piede=7;Nose/Nase/Nariz/Nez/Naso=6;Eye/Auge/Ojo/Œil/Occhio=6;Heart/Herz/Corazón/Cœur/Cuore=4;Finger/Dedo/Doigt/Dito=4;Ear/Ohr/Oreja/Oreille/Orecchio=3;Mouth/Mund/Boca/Bouche/Bocca=3;Knee/Knie/Rodilla/Genou=2;Stomach/Belly/Bauch/Magen/Estómago=2;Toe/Zeh/Zehe=1.5;Elbow/Ellbogen/Ellenbogen/Codo=1.2;Shoulder/Schulter/Hombro/Épaule=1.2;Back/Rücken/Espalda/Dos=1.2;Neck/Hals/Nacken/Cuello/Cou=1.2;Tongue/Zunge/Lengua/Langue=1;Lung/Lunge/Pulmón=0.8;Hair/Haar/Haare/Pelo/Cheveux=0.8;Brain/Gehirn/Hirn/Cerebro/Cerveau=0.8;Liver/Leber/Hígado/Foie=0.6;Lip/Lippe/Labio=0.6;Tooth/Teeth/Zahn/Diente/Dent=0.6;Thumb/Daumen/Pulgar/Pouce=0.6;Butt/Buttocks/Bottom/Po/Gesäß/Hintern=0.5;Chin/Kinn/Barbilla=0.4;Kidney/Niere/Riñón=0.4;Chest/Brust/Pecho=0.4;Calf/Wade=0.3;Forehead/Stirn/Frente=0.3;Cheek/Wange/Backe/Mejilla=0.3;Eyebrow/Augenbraue/Ceja=0.3;Thigh/Oberschenkel/Muslo=0.3;Hip/Hüfte/Cadera=0.3;Ankle/Knöchel/Tobillo=0.2;Heel/Ferse/Talón=0.2;Wrist/Handgelenk/Muñeca=0.2;Belly button/Navel/Bauchnabel/Nabel/Ombligo;Collarbone/Clavicle/Schlüsselbein;Spleen/Milz;Appendix/Blinddarm;Earlobe/Ohrläppchen;Eyelash/Wimper;Kneecap/Patella/Kniescheibe;Armpit/Achsel/Achselhöhle;Diaphragm/Zwerchfell;Larynx/Voice box/Kehlkopf;Shin/Schienbein;Tailbone/Coccyx/Steißbein;Gallbladder/Gallenblase;Pancreas/Bauchspeicheldrüse;Eardrum/Trommelfell;Pupil/Pupille;Retina/Netzhaut;Rib/Rippe;Spine/Backbone/Wirbelsäule;Fingernail/Nail/Fingernagel/Nagel;Uvula/Zäpfchen;Philtrum"],
+["Name a dog breed.","Labrador/Labrador Retriever/Lab=12;Golden Retriever=10;German Shepherd/Schäferhund/Deutscher Schäferhund/Pastor alemán/Berger allemand=9;Poodle/Pudel/Caniche=5;Pug/Mops/Carlino=5;Chihuahua=5;Dachshund/Wiener dog/Sausage dog/Dackel/Teckel=5;Husky/Siberian Husky=4;Bulldog/English Bulldog/Bulldogge=3;French Bulldog/Frenchie/Französische Bulldogge=3;Beagle=3;Dalmatian/Dalmatiner/Dálmata=2.5;Rottweiler=2;Border Collie=2;Corgi/Welsh Corgi/Pembroke Welsh Corgi=2;Pit bull/Pitbull/American Pit Bull Terrier=1.5;Doberman/Dobermann/Doberman Pinscher=1.5;Yorkshire Terrier/Yorkie=1.5;Boxer=1.5;Great Dane/Deutsche Dogge/Dogge=1.2;Shih Tzu=1;Saint Bernard/St. Bernard/Bernhardiner=1;Australian Shepherd/Aussie=1;Jack Russell Terrier/Jack Russell=0.8;Maltese/Malteser=0.6;Bernese Mountain Dog/Berner Sennenhund=0.6;Collie/Rough Collie=0.5;Pomeranian/Spitz=0.5;Cocker Spaniel=0.5;Greyhound/Windhund=0.5;Schnauzer=0.5;Shiba Inu/Shiba=0.4;Akita=0.3;Weimaraner=0.3;Newfoundland/Neufundländer=0.3;Basenji;Bloodhound/Bluthund;Afghan Hound/Afghanischer Windhund;Chow Chow/Chow-Chow;Samoyed/Samojede;Whippet;Rhodesian Ridgeback;Vizsla/Magyar Vizsla;Leonberger;Hovawart;Eurasier;Puli;Komondor;Xoloitzcuintli/Xolo/Mexican hairless;Saluki;Shar Pei/Shar-Pei;Old English Sheepdog/Bobtail;Papillon;Pekingese/Pekinese;Havanese/Havaneser;West Highland Terrier/Westie;Kangal;Landseer;Mudi;Lagotto Romagnolo;Bull Terrier/Bullterrier;Mastiff;Irish Wolfhound/Irischer Wolfshund;Borzoi;Cavalier King Charles Spaniel/Cavalier;Bichon Frise;Boston Terrier;Great Pyrenees;Catahoula;Basset Hound;Belgian Malinois/Malinois"],
+["Name a board or party game.","Monopoly=18;Chess/Schach/Ajedrez/Échecs/Scacchi=15;Scrabble=7;Uno=6;Catan/Settlers of Catan/Siedler von Catan/Die Siedler von Catan=5;Clue/Cluedo=4;Checkers/Draughts/Dame/Damas=3.5;Risk/Risiko=3;Ludo/Parcheesi/Mensch ärgere dich nicht/Parchís=2.5;Sorry!/Sorry=2;The Game of Life/Game of Life/Life/Spiel des Lebens=2;Jenga=1.5;Pictionary/Activity=1.5;Yahtzee/Kniffel=1.2;Taboo/Tabu=1;Battleship/Schiffe versenken=1;Connect Four/Connect 4/Vier gewinnt=1;Trivial Pursuit=1;Ticket to Ride/Zug um Zug=0.8;Backgammon=0.8;Go=0.8;Carcassonne=0.8;Codenames=0.6;Twister=0.6;Mancala=0.4;Pandemic/Pandemie=0.4;Memory/Concentration=0.4;Stratego=0.3;Nine Men's Morris/Mühle=0.3;Chinese checkers/Halma=0.3;Azul=0.3;Dixit=0.3;Scotland Yard=0.3;Labyrinth/Das verrückte Labyrinth=0.2;Dominion;Agricola;Terraforming Mars;Wingspan/Flügelschlag;Mikado/Pick-up sticks;Dominoes/Domino;Tic-tac-toe/Noughts and crosses;Werewolf/Mafia/Werwölfe;Dungeons & Dragons/Dungeons and Dragons/D&D;Rummikub;Qwirkle;Exploding Kittens;Cards Against Humanity;Gloomhaven;Mahjong;Poker;Skat;Bridge;Phase 10;Wizard;Mouse Trap;Operation;Guess Who;Hungry Hungry Hippos;Boggle;Othello/Reversi;Splendor;Root;Cascadia;Patchwork"],
+["Name a car brand.","Toyota=13;BMW=11;Ford=11;Mercedes/Mercedes-Benz=9;Tesla=8;Volkswagen/VW=7;Audi=6;Honda=5;Ferrari=4;Porsche=4;Chevrolet/Chevy=4;Lamborghini=3;Nissan=2;Hyundai=1.8;Jeep=1.2;Kia=1.2;Mazda=1;Subaru=1;Volvo=1;Fiat=0.8;Dodge=0.8;Renault=0.8;Peugeot=0.8;Bugatti=0.8;Opel/Vauxhall=0.6;Rolls-Royce=0.6;Bentley=0.5;Aston Martin=0.5;Maserati=0.5;Lexus=0.5;Mini=0.5;Cadillac=0.5;Skoda/Škoda=0.4;Land Rover/Range Rover=0.4;Jaguar=0.4;McLaren=0.4;Mitsubishi=0.4;Suzuki=0.3;Alfa Romeo=0.3;GMC=0.3;Buick=0.3;Chrysler=0.3;Citroën=0.3;Seat=0.2;Dacia=0.2;Cupra=0.2;BYD=0.2;Smart;Koenigsegg;Pagani;Lotus;Trabant/Trabi;Lada;Polestar;Genesis;Infiniti;Acura;Lincoln;Saab;Wartburg;DeLorean;Rivian;Lucid;Lancia;MG;Alpina;Maybach;Nio;Hummer;Pontiac;Daihatsu;Tatra;Morgan;Oldsmobile;Plymouth;Studebaker;Proton;Tata;Mahindra;Geely;Xpeng;Rimac"],
+["Name a river.","Nile/Nil/Nilo=18;Amazon/Amazonas=16;Mississippi=10;Thames/Themse/Támesis/Tamise=5;Danube/Donau/Danubio=5;Rhine/Rhein/Rin/Rhin=3.5;Yangtze/Jangtse/Chang Jiang=3;Ganges/Ganga=3;Colorado=2.5;Seine/Sena=2.5;Missouri=2;Hudson=1.5;Volga/Wolga=1.2;Mekong=1.2;Tigris=1;Euphrates/Euphrat=1;Rio Grande=1;Ohio=0.8;Elbe=0.8;Yellow River/Huang He/Gelber Fluss=0.8;St. Lawrence/Saint Lawrence/Sankt-Lorenz-Strom=0.6;Jordan=0.6;Tiber/Tevere/Tíber=0.6;Congo/Kongo=0.6;Niger=0.5;Zambezi/Sambesi=0.5;Indus=0.5;Columbia=0.5;Yukon=0.4;Rhône/Rhone=0.4;Loire=0.4;Po=0.4;Mackenzie=0.3;Ebro=0.3;Tagus/Tajo/Tejo=0.3;Shannon=0.3;Severn=0.3;Oder/Odra=0.3;Vistula/Weichsel/Wisła=0.3;Dnieper/Dnipro/Dnepr=0.3;Main=0.2;Moselle/Mosel=0.2;Ob;Yenisei/Jenissei;Lena;Amur;Murray;Darling;Orinoco;Paraná;São Francisco;Limpopo;Orange;Brahmaputra;Irrawaddy;Salween;Chao Phraya;Arno;Douro/Duero;Guadalquivir;Meuse/Maas;Scheldt/Schelde;Isar;Inn;Spree;Weser;Neckar;Potomac;Delaware;Snake;Tennessee;Arkansas;Red River;Fraser;Okavango;Senegal;Volta;Don;Ural;Amu Darya;Syr Darya"],
+["Name a spice or herb.","Pepper/Black pepper/Pfeffer/Pimienta/Poivre=13;Salt/Salz/Sal/Sel=10;Cinnamon/Zimt/Canela/Cannelle=8;Basil/Basilikum/Albahaca/Basilic/Basilico=6;Oregano/Orégano=5;Paprika/Paprikapulver/Pimentón=5;Garlic/Knoblauch/Ajo/Ail=4;Parsley/Petersilie/Perejil/Persil=4;Cumin/Kreuzkümmel/Comino=3;Turmeric/Kurkuma/Cúrcuma=3;Curry/Curry powder/Currypulver=3;Rosemary/Rosmarin/Romero/Romarin=3;Thyme/Thymian/Tomillo/Thym=2.5;Ginger/Ingwer/Jengibre/Gingembre=2.5;Chili/Chilli/Chili powder/Cayenne=2;Nutmeg/Muskat/Muskatnuss/Nuez moscada=1.5;Cilantro/Coriander/Koriander=1.5;Mint/Peppermint/Minze/Pfefferminze/Menta/Menthe=1.2;Dill/Eneldo=1;Sage/Salbei/Salvia/Sauge=1;Vanilla/Vanille/Vainilla=1;Chives/Schnittlauch/Cebollino=1;Cloves/Clove/Nelke/Gewürznelke/Clavo=0.8;Bay leaf/Lorbeer/Lorbeerblatt/Laurel=0.8;Saffron/Safran/Azafrán=0.8;Cardamom/Kardamom/Cardamomo=0.6;Marjoram/Majoran/Mejorana=0.4;Caraway/Kümmel/Alcaravea=0.3;Anise/Aniseed/Anis=0.3;Star anise/Sternanis=0.3;Tarragon/Estragon/Estragón=0.3;Lemongrass/Zitronengras=0.3;Fennel seed/Fenchelsamen=0.3;Mustard seed/Mustard/Senf/Senfkörner=0.3;Wild garlic/Ramps/Bärlauch=0.2;Lovage/Liebstöckel/Maggikraut=0.2;Allspice/Piment=0.2;Chervil/Kerbel;Savory/Bohnenkraut;Borage/Borretsch;Hyssop/Ysop;Juniper/Juniper berries/Wacholder;Fenugreek/Bockshornklee;Asafoetida/Asant;Sumac/Sumach;Galangal/Galgant;Za'atar/Zatar;Garam masala;Cress/Kresse;Lemon balm/Zitronenmelisse/Melisse;Sichuan pepper/Szechuan pepper/Szechuanpfeffer;Tonka bean/Tonkabohne;Poppy seed/Mohn;Sesame/Sesam;Nigella/Black cumin/Schwarzkümmel;Mace;Sorrel;Epazote;Annatto;Shiso;Long pepper"],
+["Name a type of tree.","Oak/Eiche/Roble/Chêne/Quercia=18;Pine/Kiefer/Föhre/Pino/Pin=12;Maple/Ahorn/Arce/Érable=10;Palm/Palm tree/Palme/Palmera=6;Birch/Birke/Abedul/Bouleau=5;Willow/Weeping willow/Weide/Trauerweide/Sauce=4;Apple tree/Apfelbaum=3;Redwood/Sequoia/Giant sequoia/Mammutbaum=3;Fir/Tanne/Abeto/Sapin=3;Spruce/Fichte=2.5;Cherry tree/Cherry blossom/Kirschbaum=2;Beech/Buche/Haya/Hêtre=2;Elm/Ulme/Olmo=1.5;Ash/Esche/Fresno=1.2;Cedar/Zeder/Cedro=1.2;Linden/Lime tree/Basswood/Linde/Tilo=1;Chestnut/Horse chestnut/Kastanie/Rosskastanie/Castaño=1;Poplar/Pappel/Álamo=1;Olive tree/Olivenbaum/Olivo=1;Baobab/Affenbrotbaum=0.8;Eucalyptus/Eukalyptus=0.8;Cypress/Zypresse/Ciprés=0.6;Magnolia/Magnolie=0.6;Ginkgo=0.5;Yew/Eibe/Tejo=0.5;Walnut/Walnussbaum/Nussbaum/Nogal=0.5;Larch/Lärche/Alerce=0.4;Sycamore/Plane tree/Platane=0.4;Hickory=0.3;Dogwood=0.3;Aspen/Espe/Zitterpappel=0.3;Alder/Erle=0.3;Acacia/Akazie=0.3;Hornbeam/Hainbuche=0.2;Rowan/Mountain ash/Eberesche/Vogelbeere=0.2;Swiss stone pine/Zirbe/Zirbelkiefer/Arve;Black locust/Robinia/Robinie;Douglas fir/Douglasie;Mangrove;Mahogany/Mahagoni;Teak;Fig tree/Feigenbaum;Pear tree/Birnbaum;Lemon tree/Zitronenbaum;Wild service tree/Elsbeere;Hawthorn/Weißdorn;Hazel/Hazelnut/Hasel;Thuja/Arborvitae/Lebensbaum;Dragon tree/Drachenbaum;Kapok;Balsa;Cork oak/Korkeiche;Hemlock/Hemlocktanne;Sweet chestnut/Edelkastanie;Tulip tree/Tulpenbaum;Flame tree/Flamboyant/Flammenbaum;Redbud/Judas tree/Judasbaum;Banyan;Joshua tree;Jacaranda;Sandalwood;Ebony;Rubber tree;Bristlecone pine;Monkey puzzle;Dragon's blood tree"],
+["Name a language.","English/Englisch/Inglés/Anglais/Inglese=18;Spanish/Spanisch/Español/Espagnol/Spagnolo=15;French/Französisch/Francés/Français/Francese=12;German/Deutsch/Alemán/Allemand/Tedesco=9;Chinese/Mandarin/Chinesisch/Chino/Chinois=7;Italian/Italienisch/Italiano/Italien=5;Japanese/Japanisch/Japonés/Japonais=4;Russian/Russisch/Ruso/Russe=3.5;Portuguese/Portugiesisch/Portugués/Portugais=3;Arabic/Arabisch/Árabe/Arabe=3;Korean/Koreanisch/Coreano/Coréen=2;Hindi=1.5;Latin/Latein/Latín=1.5;Dutch/Niederländisch/Holländisch/Neerlandés=1.2;Greek/Griechisch/Griego/Grec=1.2;Swedish/Schwedisch/Sueco=1;Turkish/Türkisch/Turco=1;Polish/Polnisch/Polaco=0.8;Hebrew/Hebräisch/Hebreo=0.6;Norwegian/Norwegisch=0.5;Danish/Dänisch=0.5;Finnish/Finnisch=0.5;Hungarian/Ungarisch=0.4;Ukrainian/Ukrainisch=0.4;Vietnamese/Vietnamesisch=0.4;Thai=0.4;Swahili/Suaheli=0.4;Tagalog/Filipino=0.4;Croatian/Kroatisch=0.3;Czech/Tschechisch=0.3;Persian/Farsi/Persisch=0.3;Urdu=0.3;Bengali/Bangla=0.3;Esperanto=0.3;Klingon/Klingonisch=0.3;Irish/Gaelic/Irisch/Gälisch=0.3;Sign language/ASL/Gebärdensprache=0.3;Serbian/Serbisch;Romanian/Rumänisch;Albanian/Albanisch;Icelandic/Isländisch;Welsh/Walisisch;Basque/Baskisch/Euskera;Catalan/Katalanisch/Català;Bulgarian/Bulgarisch;Slovenian/Slowenisch;Slovak/Slowakisch;Lithuanian/Litauisch;Latvian/Lettisch;Estonian/Estnisch;Maltese/Maltesisch;Luxembourgish/Luxemburgisch;Romansh/Rätoromanisch;Frisian/Friesisch;Low German/Plattdeutsch;Yiddish/Jiddisch;Sanskrit;Tamil;Indonesian/Indonesisch;Amharic/Amharisch;Zulu;Quechua;Hawaiian/Hawaiianisch;Ancient Greek/Altgriechisch;Sindarin/Elvish/Elbisch;Quenya;Navajo;Cherokee;Yoruba;Punjabi;Malay;Cantonese;Gujarati;Scots;Bavarian/Bairisch;Swiss German/Schweizerdeutsch;Afrikaans;Mongolian;Tibetan;Dothraki"],
+["Name a bird.","Eagle/Bald eagle/Adler/Águila/Aigle/Aquila=12;Robin/Rotkehlchen/Petirrojo=7;Pigeon/Dove/Taube/Paloma=7;Parrot/Papagei/Loro/Perroquet=6;Penguin/Pinguin/Pingüino/Manchot=6;Owl/Eule/Búho/Lechuza/Hibou/Chouette=6;Crow/Krähe/Corneja/Corneille=4;Sparrow/Spatz/Sperling/Gorrión/Moineau=4;Flamingo/Flamenco=3;Hummingbird/Kolibri/Colibrí=3;Blue jay/Jay/Eichelhäher=2.5;Cardinal/Kardinal=2;Ostrich/Strauß/Avestruz/Autruche=2;Peacock/Pfau/Pavo real/Paon=2;Hawk/Habicht=2;Falcon/Falke/Halcón/Faucon=1.5;Swan/Schwan/Cisne/Cygne=1.5;Duck/Ente/Pato/Canard=1.5;Seagull/Gull/Möwe/Gaviota/Mouette=1.5;Raven/Rabe/Kolkrabe/Cuervo=1.2;Woodpecker/Specht/Pájaro carpintero=1.2;Chicken/Hen/Rooster/Huhn/Gallina/Poule=1.2;Toucan/Tukan/Tucán=1;Blackbird/Amsel/Mirlo/Merle=1;Stork/Storch/Cigüeña/Cigogne=0.8;Goose/Gans/Ganso/Oie=0.8;Magpie/Elster/Urraca=0.6;Turkey/Truthahn/Pute/Pavo=0.6;Pelican/Pelikan/Pelícano=0.6;Tit/Chickadee/Meise/Kohlmeise/Blaumeise=0.5;Vulture/Geier/Buitre=0.5;Kiwi=0.5;Budgie/Parakeet/Wellensittich=0.5;Canary/Kanarienvogel/Canario=0.4;Finch/Fink/Buchfink=0.4;Starling/Star=0.4;Swallow/Schwalbe/Golondrina=0.4;Cuckoo/Kuckuck/Cuco=0.4;Heron/Reiher/Graureiher/Garza=0.4;Crane/Kranich/Grulla=0.4;Kingfisher/Eisvogel=0.3;Cockatoo/Kakadu=0.3;Albatross/Albatros=0.3;Buzzard/Mäusebussard/Bussard=0.3;Eagle owl/Uhu=0.2;Hoopoe/Wiedehopf;Tawny owl/Waldkauz;Wren/Zaunkönig;Cormorant/Kormoran;Grebe/Great crested grebe/Haubentaucher;Bullfinch/Gimpel/Dompfaff;Goldfinch/Stieglitz/Distelfink;Shrike/Neuntöter;Oriole/Golden oriole/Pirol;Lapwing/Kiebitz;Red kite/Kite/Rotmilan/Milan;Wagtail/Bachstelze;Nuthatch/Kleiber;Chiffchaff/Zilpzalp;Emu;Condor/Kondor;Dodo;Rhea/Nandu;Cassowary/Kasuar;Puffin/Papageientaucher;Quail/Wachtel;Pheasant/Fasan;Capercaillie/Auerhahn;Snowy owl/Schneeeule;Guillemot/Murre/Trottellumme;Blue-footed booby/Booby/Blaufußtölpel;Skylark/Lark/Feldlerche/Lerche;Nightingale/Nachtigall;Greenfinch/Grünfink;Sea eagle/White-tailed eagle/Seeadler;Peregrine falcon/Peregrine/Wanderfalke;Kestrel/Turmfalke;Roadrunner;Lyrebird;Shoebill;Hornbill;Kakapo;Secretary bird;Bird of paradise;Mockingbird;Osprey/Fischadler;Sandpiper;Loon"],
+["Name a color.","Blue/Blau/Azul/Bleu/Blu=20;Red/Rot/Rojo/Rouge/Rosso=17;Green/Grün/Verde/Vert=12;Yellow/Gelb/Amarillo/Jaune/Giallo=9;Purple/Violet/Lila/Violett/Morado/Viola=7;Black/Schwarz/Negro/Noir/Nero=5;Orange/Naranja=4;Pink/Rosa/Rose=4;White/Weiß/Blanco/Blanc/Bianco=3.5;Brown/Braun/Marrón/Marron=2;Gray/Grey/Grau/Gris/Grigio=2;Turquoise/Türkis/Turquesa=1.5;Teal/Petrol=1;Gold/Golden/Dorado=1;Silver/Silber/Plateado=0.8;Magenta=0.6;Maroon/Burgundy/Bordeaux/Weinrot=0.6;Beige=0.5;Navy/Navy blue/Marineblau=0.5;Cyan=0.4;Indigo=0.4;Lavender/Lavendel=0.4;Mint/Mint green/Mintgrün=0.3;Olive/Olive green/Oliv/Olivgrün=0.3;Coral/Koralle=0.3;Ochre/Ocher/Ocker=0.2;Taupe;Charcoal/Anthracite/Anthrazit;Ultramarine/Ultramarin;Carmine/Karmin/Karminrot;Vermilion/Zinnober/Zinnoberrot;Crimson;Emerald/Emerald green/Smaragdgrün;Khaki;Fuchsia;Apricot;Ivory/Elfenbein;Mustard/Mustard yellow/Senfgelb;Salmon/Lachs/Lachsrosa;Sky blue/Himmelblau;Amber/Bernstein;Copper/Kupfer;Bronze;Ecru;Chartreuse;Aquamarine/Aquamarin;Mauve;Sepia;Umber/Umbra;Cerulean;Periwinkle;Puce;Lilac;Scarlet;Tan;Cream"],
+["Name a planet, moon or dwarf planet.","Earth/Erde/Tierra/Terre=14;Mars/Marte=14;Jupiter/Júpiter/Giove=10;Saturn/Saturno/Saturne=9;The Moon/Moon/Mond/Luna/Lune=8;Venus/Vénus=6;Mercury/Merkur/Mercurio/Mercure=5;Pluto/Plutón/Pluton/Plutone=5;Neptune/Neptun/Neptuno=4.5;Uranus/Urano=3;Titan/Titán=1.5;Europa=1.2;Io=0.8;Ganymede/Ganymed/Ganimedes=0.8;Phobos/Fobos=0.5;Callisto/Kallisto=0.5;Enceladus=0.5;Ceres=0.5;Triton/Tritón=0.4;Deimos=0.3;Charon=0.3;Eris=0.3;Makemake=0.2;Haumea=0.2;Miranda;Oberon;Titania;Ariel;Umbriel;Mimas;Iapetus;Rhea;Dione;Tethys;Hyperion;Phoebe;Nereid;Proteus;Amalthea;Sedna;Quaoar;Gonggong;Orcus;Nix;Hydra;Kerberos;Styx;Dysnomia;Proxima b/Proxima Centauri b;Kepler-452b;TRAPPIST-1e;51 Pegasi b"],
+["Name a capital city.","Paris=13;London=12;Washington/Washington D.C./Washington DC=8;Tokyo/Tokio=6;Rome/Rom/Roma=6;Berlin=5;Madrid=4;Beijing/Peking/Pekín/Pékin=3.5;Moscow/Moskau/Moscú/Moscou=3;Ottawa=3;Canberra=2;Athens/Athen/Atenas/Athènes=1.5;Cairo/Kairo/El Cairo/Le Caire=1.5;New Delhi/Neu-Delhi/Delhi=1.2;Mexico City/Mexiko-Stadt/Ciudad de México=1.2;Amsterdam=1.2;Dublin/Dublín=1;Vienna/Wien/Viena/Vienne=1;Lisbon/Lissabon/Lisboa/Lisbonne=1;Seoul/Seúl/Séoul=1;Bangkok=0.8;Buenos Aires=0.8;Brasília=0.6;Stockholm/Estocolmo=0.6;Oslo=0.6;Copenhagen/Kopenhagen/Copenhague=0.6;Brussels/Brüssel/Bruselas/Bruxelles=0.6;Prague/Prag/Praga=0.6;Warsaw/Warschau/Varsovia/Varsovie=0.5;Budapest=0.5;Helsinki=0.4;Bern/Berne/Berna=0.4;Ankara=0.4;Kyiv/Kiev/Kiew/Kyjiw=0.4;Reykjavík=0.3;Nairobi=0.3;Lima=0.3;Wellington=0.3;Santiago/Santiago de Chile=0.3;Bogotá=0.3;Havana/Havanna/La Habana=0.3;Jakarta/Yakarta=0.2;Manila=0.2;Vaduz;Luxembourg/Luxemburg;Bratislava;Ljubljana;Zagreb;Belgrade/Belgrad;Bucharest/Bukarest;Sofia;Tallinn;Riga;Vilnius;Minsk;Chișinău/Chisinau;Tirana;Podgorica;Sarajevo;Skopje;Valletta;Nicosia/Nikosia;Andorra la Vella;Tehran/Teheran;Baghdad/Bagdad;Riyadh/Riad;Doha;Abu Dhabi;Islamabad;Kabul;Kathmandu;Thimphu;Ulaanbaatar/Ulan Bator;Hanoi;Kuala Lumpur;Singapore/Singapur;Addis Ababa/Addis Abeba;Accra;Dakar;Abuja;Pretoria;Windhoek;Rabat;Tunis;Algiers/Algier;Caracas;Quito;Sucre;La Paz;Montevideo;Asunción;Suva;Antananarivo;Ouagadougou;Bishkek/Bischkek;Tashkent/Taschkent;Astana;Dushanbe/Duschanbe;Ashgabat/Aschgabat;Baku;Tbilisi/Tiflis;Yerevan/Jerewan;Beirut;Damascus/Damaskus;Amman;Muscat/Maskat;Sanaa;Khartoum/Khartum;Kinshasa;Luanda;Harare;Lusaka;Maputo;Kampala;Kigali;Dodoma;Ngerulmud;Funafuti;Port Moresby;Nuku'alofa"]
+];
+const TIERS=[
+ {n:"Orbit",min:15,p:10,c:"#8fd3ff",e:"🛰️"},
+ {n:"Planetary",min:5,p:30,c:"#7ef0c0",e:"🪐"},
+ {n:"Interstellar",min:2,p:60,c:"#c3a6ff",e:"✨"},
+ {n:"Galactic",min:0.5,p:85,c:"#ff8fc7",e:"🌌"},
+ {n:"Singularity",min:0,p:100,c:"#ffd36b",e:"🕳️"}];
+const WAY=[
+ {at:0,n:"Earth",d:"home",k:"earth",r:0},
+ {at:30,n:"The Moon",d:"about 1.3 light-seconds away",k:"moon",r:0},
+ {at:80,n:"Mars",d:"about 12 light-minutes away",k:"mars",r:0},
+ {at:140,n:"Jupiter",d:"about 43 light-minutes away",k:"jupiter",r:0},
+ {at:200,n:"Saturn",d:"about 1.3 light-hours away",k:"saturn",r:0},
+ {at:260,n:"Neptune",d:"about 4 light-hours away",k:"neptune",r:0},
+ {at:320,n:"Pluto",d:"about 5.5 light-hours away",k:"pluto",r:0},
+ {at:380,n:"Oort Cloud",d:"about 1 light-year away",k:"oort",r:1},
+ {at:440,n:"Alpha Centauri",d:"4.4 light-years away",k:"alpha",r:1},
+ {at:500,n:"Orion Nebula",d:"about 1,300 light-years away",k:"orion",r:1},
+ {at:570,n:"Galactic Center",d:"about 26,000 light-years away",k:"core",r:2},
+ {at:630,n:"Andromeda Galaxy",d:"2.5 million light-years away",k:"andromeda",r:2},
+ {at:690,n:"Edge of the observable universe",d:"about 46 billion light-years away",k:"edge",r:2}];
+const ROUNDS=7,SECS=25,PEN=5,START=new Date(2026,11,1);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n.toLocaleString("en-US",{maximumFractionDigits:1});
+const strip=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+const keys=s=>{const b=s.toLowerCase().replace(/ß/g,"ss").replace(/[œ]/g,"oe").trim().replace(/^(the|an?|der|die|das|ein|eine|einen|el|las?|los|les?|il|lo)\s+|^l['’]/,"");return [strip(b.replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue")),strip(b)]};
+const tierOf=p=>TIERS.find(t=>p>=t.min);
+const Q=RAW.map(([t,a])=>{const list=a.split(";").map(x=>{const [names,p]=x.split("=");const al=names.split("/").map(s=>s.trim());return {name:al[0],al,pct:p?+p:0.2}});const map=new Map();list.forEach(x=>x.al.forEach(n=>keys(n).forEach(k=>k&&!map.has(k)&&map.set(k,x))));return {t,list,map}});
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function match(q,input){
+ const tries=[input,input.replace(/(es|s)$/i,""),input.replace(/s$/i,"")];
+ for(const t of tries)for(const k of keys(t))if(k&&q.map.has(k))return {hit:q.map.get(k)};
+ const s=keys(input)[0];if(s.length<5)return {};const lim=s.length>=9?2:1;let best=null,bd=9;
+ for(const [kk,x] of q.map){const dd=lev(s,kk);if(dd<bd){bd=dd;best=x}}return bd<=lim?{near:best}:{}}
+const dayNo=()=>{const n=new Date();return Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-START)/864e5)+1};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pick(r){const idx=Q.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx.slice(0,ROUNDS)}
+const store={get(){try{return JSON.parse(localStorage.getItem("farout.v1"))||{days:{},sugg:[]}}catch{return {days:{},sugg:[]}}},set(v){try{localStorage.setItem("farout.v1",JSON.stringify(v))}catch{}}};
+const wpAt=score=>{let i=0;WAY.forEach((w,j)=>{if(score>=w.at)i=j});return i};
+
+// ---------- Space renderer ----------
+const cv=$("sky"),c=cv.getContext("2d");
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W=0,H=0,DPR=1,cache={},bg=null,bgOld=null,bgFade=1,scene={cur:0,from:0,p:1},warp=0,last=performance.now(),T=0;
+const stars=[];const sr=rng(42);
+const STAR_COL=["255,255,255","205,222,255","255,236,205","185,205,255","255,214,232"];
+function newStar(r,any){return {x:(r()*2-1)*1.8,y:(r()*2-1)*1.2,z:any?0.05+r()*0.95:1,s:0.5+r()*1.3,t:r()*6.3,col:STAR_COL[Math.floor(r()*5)]}}
+for(let i=0;i<720;i++)stars.push(newStar(sr,true));
+const PAL=[["60,80,200","120,50,170","20,110,170"],["170,40,130","30,140,170","210,70,110"],["190,130,50","110,50,190","40,80,200"]];
+function mk(w,h,fn){const o=document.createElement("canvas");o.width=Math.ceil(w*DPR);o.height=Math.ceil(h*DPR);const g=o.getContext("2d");g.scale(DPR,DPR);fn(g,w,h);return o}
+function makeBg(reg){const r=rng(7+reg*13),pal=PAL[reg];return mk(W/2,H/2,(g,w,h)=>{
+ g.globalCompositeOperation="lighter";
+ g.save();g.translate(w/2,h/2);g.rotate(-0.42);
+ for(let i=0;i<46;i++){const x=(r()-.5)*w*1.6,y=(r()-.5)*h*.28*(1+r()),rad=(0.08+r()*.22)*Math.max(w,h);const col=pal[i%3];const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(${col},${.09+r()*.08})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2)}
+ for(let i=0;i<1400;i++){const x=(r()-.5)*w*1.7,y=(r()+r()+r()-1.5)*h*.18;g.fillStyle=`rgba(255,255,255,${r()*.5})`;g.fillRect(x,y,.6,.6)}
+ g.restore();
+ for(let i=0;i<10;i++){const x=r()*w,y=r()*h,rad=(0.15+r()*.3)*Math.max(w,h),col=pal[Math.floor(r()*3)];const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(${col},.06)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2)}
+})}
+function place(){return W>=900?{x:W*.72,y:H*.52,R:Math.min(H*.23,W*.15)}:{x:W*.5,y:Math.max(118,H*.155),R:Math.min(W*.18,H*.085)}}
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);c.setTransform(DPR,0,0,DPR,0,0);cache={};bg=makeBg(WAY[scene.cur].r);bgOld=null;bgFade=1;label()}
+function glow(x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(.18,`rgba(${col},${a*.45})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function spikes(x,y,len,col,rot){c.save();c.translate(x,y);c.rotate(rot);for(let i=0;i<4;i++){c.rotate(Math.PI/2);const g=c.createLinearGradient(0,0,len,0);g.addColorStop(0,`rgba(${col},.9)`);g.addColorStop(1,`rgba(${col},0)`);c.strokeStyle=g;c.lineWidth=1.4;c.beginPath();c.moveTo(0,0);c.lineTo(len,0);c.stroke()}c.restore()}
+function blobs(seed,n,spread,rmin,rmax,clusters){const r=rng(seed),L=[];for(let k=0;k<clusters;k++){const lo=r()*6.28,la=(r()-.5)*2.2;for(let i=0;i<n;i++)L.push({lon:lo+(r()-.5)*spread,lat:Math.max(-1.45,Math.min(1.45,la+(r()-.5)*spread*.7)),r:rmin+r()*(rmax-rmin)})}return L}
+CRATER=blobs(11,1,0,.02,.05,60),MARIA=blobs(12,4,.5,.08,.17,4),MARSD=blobs(14,6,.7,.05,.12,5),PLUTO_H=blobs(15,9,.35,.07,.12,1),PLUTO_D=blobs(16,5,.6,.05,.1,4);
+function spots(L,rot,x,y,R,col){c.fillStyle=col;for(const s of L){const lo=s.lon+rot,cl=Math.cos(s.lat),v=Math.cos(lo)*cl;if(v<=0.02)continue;const px=x+R*cl*Math.sin(lo),py=y-R*Math.sin(s.lat);c.beginPath();c.ellipse(px,py,Math.max(.5,s.r*R*Math.max(.12,Math.cos(lo))),Math.max(.5,s.r*R*Math.max(.25,cl)),0,0,7);c.fill()}}
+function planet(x,y,R,c1,c2,atmo,detail){
+ if(atmo){c.globalCompositeOperation="lighter";const g=c.createRadialGradient(x,y,R*.92,x,y,R*1.4);g.addColorStop(0,`rgba(${atmo},.55)`);g.addColorStop(1,`rgba(${atmo},0)`);c.fillStyle=g;c.beginPath();c.arc(x,y,R*1.4,0,7);c.fill();c.globalCompositeOperation="source-over"}
+ const g=c.createRadialGradient(x-R*.3,y-R*.35,R*.05,x,y,R);g.addColorStop(0,c1);g.addColorStop(1,c2);
+ c.save();c.beginPath();c.arc(x,y,R,0,7);c.fillStyle=g;c.fill();c.clip();detail&&detail();
+ const s=c.createRadialGradient(x-R*.5,y-R*.45,R*.1,x-R*.15,y-R*.1,R*1.3);s.addColorStop(0,"rgba(0,0,8,0)");s.addColorStop(.55,"rgba(0,0,8,.2)");s.addColorStop(1,"rgba(0,0,8,.96)");c.fillStyle=s;c.fillRect(x-R,y-R,2*R,2*R);c.restore();
+ if(atmo){c.globalCompositeOperation="lighter";c.strokeStyle=`rgba(${atmo},.6)`;c.lineWidth=Math.max(1,R*.035);c.beginPath();c.arc(x,y,R*.985,Math.PI*.85,Math.PI*1.8);c.stroke();c.globalCompositeOperation="source-over"}}
+function bands(x,y,R,cols,t,spot){const n=cols.length;for(let i=0;i<n;i++){const la0=-1.3+2.6*i/n,la1=-1.3+2.6*(i+1)/n;const y0=y-R*Math.sin(la1),y1=y-R*Math.sin(la0);c.fillStyle=cols[i];c.beginPath();c.moveTo(x-R,y0);for(let k=0;k<=24;k++){const xx=x-R+2*R*k/24;c.lineTo(xx,y0+Math.sin(k*.9+t*.4+i)*R*.012)}c.lineTo(x+R,y1);c.lineTo(x-R,y1);c.fill()}if(spot)spots(spot,t*.1,x,y,R,"rgba(200,90,60,.85)")}
+function rings(x,y,R,back){c.save();c.translate(x,y);c.rotate(-.32);c.scale(1,.26);const a0=back?Math.PI:0,a1=back?Math.PI*2:Math.PI;
+ [[1.28,.05,"rgba(200,180,140,.35)"],[1.42,.14,"rgba(238,218,175,.8)"],[1.6,.04,"rgba(30,22,15,.6)"],[1.74,.16,"rgba(225,205,165,.65)"],[1.96,.07,"rgba(205,185,145,.4)"],[2.12,.03,"rgba(190,170,130,.28)"]].forEach(([r,w,col])=>{c.strokeStyle=col;c.lineWidth=w*R;c.beginPath();c.arc(0,0,r*R,a0,a1);c.stroke()});c.restore()}
+function galaxyImg(S,tilt,seed,core){return mk(S,S,(g,w,h)=>{const r=rng(seed),cx=w/2,cy=h/2;g.globalCompositeOperation="lighter";
+ let gr=g.createRadialGradient(cx,cy,0,cx,cy,w*.5);gr.addColorStop(0,"rgba(255,230,190,.55)");gr.addColorStop(.12,"rgba(255,200,150,.25)");gr.addColorStop(.5,"rgba(120,130,255,.06)");gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(0,0,w,h);
+ for(let i=0;i<(core?260:340);i++){const arm=i%2,t=Math.pow(r(),.8),rad=t*w*.46,ang=arm*Math.PI+t*5.2+(r()-.5)*.35;let px=cx+Math.cos(ang)*rad,py=cy+Math.sin(ang)*rad;if(core)py=cy+(py-cy)*.18;const hr=w*(.02+r()*.05)*(core?.7:1),col=t<.25?"255,215,170":r()<.15?"255,120,190":"130,165,255";const hg=g.createRadialGradient(px,py,0,px,py,hr);hg.addColorStop(0,`rgba(${col},${.05+r()*.06})`);hg.addColorStop(1,`rgba(${col},0)`);g.fillStyle=hg;g.fillRect(px-hr,py-hr,hr*2,hr*2)}
+ const N=core?14000:12000;for(let i=0;i<N;i++){const arm=i%2,t=Math.pow(r(),.75),rad=t*w*.47;let ang=arm*Math.PI+t*5.2+(r()-.5)*(.5+(1-t)*.9);const j=(r()-.5)*w*.03;let px=cx+Math.cos(ang)*rad+j,py=cy+Math.sin(ang)*rad+j;if(core)py=cy+(py-cy)*.18;
+  const hii=r()<.06&&t>.3;const col=t<.22?"255,225,180":hii?"255,110,170":(r()<.5?"160,190,255":"210,220,255");const s=hii?2:.6+r()*1.1;g.fillStyle=`rgba(${col},${(hii?.75:.2+r()*.45)})`;g.fillRect(px,py,s,s)}
+ gr=g.createRadialGradient(cx,cy,0,cx,cy,w*(core?.2:.09));gr.addColorStop(0,"rgba(255,245,220,.95)");gr.addColorStop(.4,"rgba(255,210,150,.4)");gr.addColorStop(1,"rgba(255,200,140,0)");g.fillStyle=gr;g.fillRect(0,0,w,h);
+ g.globalCompositeOperation="source-over";
+ if(core){g.fillStyle="rgba(10,4,12,.55)";g.beginPath();g.ellipse(cx,cy+w*.01,w*.46,w*.018,0,0,7);g.fill();for(let i=0;i<80;i++){g.fillStyle=`rgba(12,6,16,${.1+r()*.25})`;g.beginPath();g.ellipse(cx+(r()-.5)*w*.85,cy+(r()-.5)*w*.035,w*(.01+r()*.03),w*.008,0,0,7);g.fill()}}
+ else{for(let i=0;i<500;i++){const arm=i%2,t=.15+r()*.8,ang=arm*Math.PI+t*5.2-.25+(r()-.5)*.2,rad=t*w*.45;g.fillStyle=`rgba(12,6,20,${.08+r()*.12})`;g.beginPath();g.arc(cx+Math.cos(ang)*rad,cy+Math.sin(ang)*rad,1+r()*3,0,7);g.fill()}}})}
+function nebulaImg(S){return mk(S,S,(g,w,h)=>{const r=rng(77),cx=w/2,cy=h/2;g.globalCompositeOperation="lighter";const cols=["255,70,120","255,140,80","70,200,230","150,90,255","255,90,180"];
+ for(let i=0;i<120;i++){const a=r()*6.28,d=Math.pow(r(),1.3)*w*.42,x=cx+Math.cos(a)*d*(1+.3*Math.sin(a*3)),y=cy+Math.sin(a)*d*.8,rad=w*(.04+r()*.14),col=cols[i%5];const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(${col},${.05+r()*.08})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2)}
+ const gr=g.createRadialGradient(cx,cy,0,cx,cy,w*.16);gr.addColorStop(0,"rgba(255,240,230,.7)");gr.addColorStop(1,"rgba(255,140,120,0)");g.fillStyle=gr;g.fillRect(0,0,w,h);
+ g.globalCompositeOperation="source-over";for(let i=0;i<40;i++){const x=cx+(r()-.5)*w*.8,y=cy+(r()-.5)*w*.7,rad=w*(.02+r()*.06);const d=g.createRadialGradient(x,y,0,x,y,rad);d.addColorStop(0,"rgba(8,4,14,.5)");d.addColorStop(1,"rgba(8,4,14,0)");g.fillStyle=d;g.fillRect(x-rad,y-rad,rad*2,rad*2)}
+ g.globalCompositeOperation="lighter";for(let i=0;i<220;i++){g.fillStyle=`rgba(255,255,255,${r()*.8})`;const s=r()*1.4+.3;g.fillRect(cx+(r()-.5)*w*.9,cy+(r()-.5)*w*.8,s,s)}})}
+function webImg(S){return mk(S,S,(g,w,h)=>{const r=rng(91),cx=w/2,cy=h/2,N=[];g.globalCompositeOperation="lighter";
+ for(let i=0;i<90;i++){const a=r()*6.28,d=Math.sqrt(r())*w*.46;N.push([cx+Math.cos(a)*d,cy+Math.sin(a)*d,r()])}
+ N.forEach((p,i)=>{const near=N.map((q,j)=>[Math.hypot(p[0]-q[0],p[1]-q[1]),j]).sort((a,b)=>a[0]-b[0]).slice(1,4);near.forEach(([d,j])=>{const q=N[j];const gr=g.createLinearGradient(p[0],p[1],q[0],q[1]);gr.addColorStop(0,"rgba(180,140,255,.35)");gr.addColorStop(.5,"rgba(120,160,255,.12)");gr.addColorStop(1,"rgba(255,150,200,.35)");g.strokeStyle=gr;g.lineWidth=1+p[2]*2;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();for(let k=0;k<14;k++){const t=r();g.fillStyle=`rgba(210,200,255,${r()*.5})`;g.fillRect(p[0]+(q[0]-p[0])*t+(r()-.5)*4,p[1]+(q[1]-p[1])*t+(r()-.5)*4,1,1)}})});
+ N.forEach(p=>{const rad=3+p[2]*w*.022,col=p[2]>.7?"255,210,150":"255,140,210";const gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],rad);gr.addColorStop(0,`rgba(${col},.9)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(p[0]-rad,p[1]-rad,rad*2,rad*2)});
+ g.lineWidth=w*.03;const ring=g.createRadialGradient(cx,cy,w*.44,cx,cy,w*.5);ring.addColorStop(0,"rgba(255,140,60,0)");ring.addColorStop(.5,"rgba(255,140,60,.18)");ring.addColorStop(1,"rgba(80,120,255,0)");g.fillStyle=ring;g.fillRect(0,0,w,h)})}
+function shellImg(S){return mk(S,S,(g,w,h)=>{const r=rng(55),cx=w/2,cy=h/2;for(let i=0;i<3200;i++){const a=r()*6.28,d=w*(.28+Math.pow(r(),.5)*.22);g.fillStyle=`rgba(190,220,255,${.25+r()*.6})`;const s=r()<.12?2:1.1;g.fillRect(cx+Math.cos(a)*d,cy+Math.sin(a)*d*.9,s,s)}})}
+const img=(k,S,fn)=>cache[k]||(cache[k]=fn(S));
+// Textured Earth: procedural map + per-pixel lit orthographic sphere
+const TW=512,TH=256;let ETEX=null,CTEX=null;const ESPH={};
+function noise2(seed,gx){const r=rng(seed),gy=Math.max(2,gx/2|0),G=Array.from({length:gx*(gy+1)},r);return (x,y)=>{const fx=x*gx,fy=y*gy,x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),a=i=>G[((i[1])*gx)+((i[0]%gx)+gx)%gx];const v00=a([x0,y0]),v10=a([x0+1,y0]),v01=a([x0,Math.min(gy,y0+1)]),v11=a([x0+1,Math.min(gy,y0+1)]);return v00+(v10-v00)*sx+(v01-v00)*sy+(v00-v10-v01+v11)*sx*sy}}
+function fbm(ns,x,y){let v=0,a=.5,t=0;for(const n of ns){v+=n(x,y)*a;t+=a;a*=.5}return v/t}
+function makeEarthTex(){const L=[4,8,16,32,64].map((g,i)=>noise2(100+i,g)),D=[6,12,24,48].map((g,i)=>noise2(200+i,g)),C=[6,12,24,48,96].map((g,i)=>noise2(300+i,g));ETEX=new Uint8ClampedArray(TW*TH*3);CTEX=new Uint8ClampedArray(TW*TH);
+ for(let j=0;j<TH;j++){const lat=(.5-j/TH)*Math.PI,al=Math.abs(lat);for(let i=0;i<TW;i++){const u=i/TW,v=j/TH,n=.5+(fbm(L,u,v)-.5)*2.1,k=(j*TW+i)*3;let col;
+  if(al>1.3||(al>1.12&&n>.47))col=[236,242,250];
+  else if(n>.53){const h=(n-.53)/.25,dry=fbm(D,u,v)+(1-Math.abs(al-.42)*2.4)*.18;col=dry>.62?[196,168,110]:h>.45?[120,112,82]:[52+h*60|0,120-h*20|0,62]}
+  else{const d=Math.min(1,(.53-n)/.2);col=n>.5?[40,140,170]:[10+(1-d)*20|0,50+(1-d)*55|0,120+(1-d)*60|0]}
+  ETEX[k]=col[0];ETEX[k+1]=col[1];ETEX[k+2]=col[2];const cl=fbm(C,(u*1.0+.3)%1,v);CTEX[j*TW+i]=Math.max(0,Math.min(215,(.5+(cl-.5)*2-.56)*700))}}}
+function earthGeo(D){if(ESPH[D])return ESPH[D];const n=D*D,o={D,lon:new Float32Array(n),row:new Int32Array(n),lit:new Float32Array(n),spec:new Float32Array(n),m:new Uint8Array(n),can:document.createElement("canvas")};o.can.width=o.can.height=D;o.ctx=o.can.getContext("2d");o.img=o.ctx.createImageData(D,D);
+ const L=[-.55,-.5,.67];for(let y=0;y<D;y++)for(let x=0;x<D;x++){const nx=(x+.5)/D*2-1,ny=(y+.5)/D*2-1,rr=nx*nx+ny*ny,i=y*D+x;if(rr>1)continue;const nz=Math.sqrt(1-rr);o.m[i]=Math.max(1,Math.min(255,(1-Math.sqrt(rr))*D/2*255|0));o.lon[i]=Math.atan2(nx,nz)/(2*Math.PI);o.row[i]=Math.min(TH-1,Math.max(0,(.5-Math.asin(-ny)/Math.PI)*TH|0));const d=nx*L[0]+ny*L[1]+nz*L[2];o.lit[i]=Math.max(0,d);const h=[L[0],L[1],L[2]+1],hl=Math.hypot(...h),sd=Math.max(0,(nx*h[0]+ny*h[1]+nz*h[2])/hl);o.spec[i]=Math.pow(sd,40)}
+ return ESPH[D]=o}
+function earthSphere(x,y,R,rot){if(!ETEX)makeEarthTex();const D=Math.max(24,Math.min(240,Math.round(R*2*Math.min(DPR,1.3)))),o=earthGeo(D),px=o.img.data,cr=rot*1.35;o.n=(o.n||0)+1;const redo=o.n%3===1;
+ c.globalCompositeOperation="lighter";const g=c.createRadialGradient(x,y,R*.92,x,y,R*1.4);g.addColorStop(0,"rgba(90,170,255,.6)");g.addColorStop(1,"rgba(90,170,255,0)");c.fillStyle=g;c.beginPath();c.arc(x,y,R*1.4,0,7);c.fill();c.globalCompositeOperation="source-over";
+ if(redo){for(let i=0;i<D*D;i++){if(!o.m[i]){px[i*4+3]=0;continue}const row=o.row[i]*TW;let u=(o.lon[i]+rot)%1;if(u<0)u+=1;const k=(row+(u*TW|0))*3;let uc=(o.lon[i]+cr)%1;if(uc<0)uc+=1;const cl=CTEX[row+(uc*TW|0)]/255,lt=o.lit[i],amb=.03+lt*.92,ocean=ETEX[k+2]>ETEX[k+1]+30?1:0,sp=ocean*o.spec[i]*90*(1-cl);
+  px[i*4]=Math.min(255,(ETEX[k]*(1-cl)+245*cl)*amb+sp);px[i*4+1]=Math.min(255,(ETEX[k+1]*(1-cl)+248*cl)*amb+sp);px[i*4+2]=Math.min(255,(ETEX[k+2]*(1-cl)+255*cl)*amb+sp+lt*14);px[i*4+3]=o.m[i]}
+ o.ctx.putImageData(o.img,0,0)}c.drawImage(o.can,x-R,y-R,R*2,R*2);
+ c.globalCompositeOperation="lighter";c.strokeStyle="rgba(150,210,255,.55)";c.lineWidth=Math.max(1,R*.03);c.beginPath();c.arc(x,y,R*.985,Math.PI*.85,Math.PI*1.8);c.stroke();c.globalCompositeOperation="source-over"}
+function drawBody(k,x,y,R,a){if(a<=0.01)return;if(W<900&&["oort","orion","core","andromeda","edge","alpha"].includes(k))R*=.6;c.save();c.globalAlpha=a;const t=T;
+ if(k==="earth"){glow(W*.04,H*.06,Math.max(W,H)*.35,"255,220,170",.22);earthSphere(x,y,R,t*.012);}
+ else if(k==="moon"){planet(x+R*.15,y,R*.8,"#e8e4dc","#5c5955",null,()=>{spots(MARIA,t*.01,x+R*.15,y,R*.8,"rgba(80,80,95,.45)");spots(CRATER,t*.01,x+R*.15,y,R*.8,"rgba(60,60,60,.35)")});c.globalAlpha=a*.9;earthSphere(x-R*1.25,y+R*.9,R*.32,t*.012);}
+ else if(k==="mars"){planet(x,y,R*.85,"#ff9c5b","#5e1d0c","255,140,90",()=>{spots(MARSD,t*.04,x,y,R*.85,"rgba(110,35,15,.5)");c.fillStyle="rgba(255,250,245,.9)";c.beginPath();c.ellipse(x,y-R*.8,R*.32,R*.1,0,0,7);c.fill()});}
+ else if(k==="jupiter"){planet(x,y,R*1.1,"#f6e2c0","#8a5a36","255,215,170",()=>bands(x,y,R*1.1,["rgba(160,100,60,.5)","rgba(255,240,220,.3)","rgba(180,110,70,.55)","rgba(250,230,200,.35)","rgba(150,90,55,.5)","rgba(255,240,220,.3)","rgba(170,105,65,.5)","rgba(245,225,195,.3)","rgba(150,90,55,.45)","rgba(255,240,220,.3)"],t,[{lon:.5,lat:-.38,r:.13}]));}
+ else if(k==="saturn"){rings(x,y,R*.95,true);planet(x,y,R*.95,"#f8e8bd","#8e6c3c","255,230,180",()=>bands(x,y,R*.95,["rgba(190,150,90,.3)","rgba(255,245,215,.25)","rgba(200,160,100,.35)","rgba(255,240,210,.2)","rgba(185,145,90,.3)","rgba(255,245,215,.2)"],t));rings(x,y,R*.95,false);}
+ else if(k==="neptune"){planet(x,y,R*.95,"#8fc0ff","#10207a","100,150,255",()=>{bands(x,y,R*.95,["rgba(40,80,200,.2)","rgba(150,200,255,.12)","rgba(30,60,180,.25)","rgba(150,200,255,.1)"],t);spots([{lon:.3,lat:-.3,r:.12}],t*.08,x,y,R*.95,"rgba(10,20,80,.6)")});}
+ else if(k==="pluto"){glow(W*.08,H*.12,R*.5,"255,240,210",.9);planet(x,y,R*.75,"#f0dcc4","#5a3c30",null,()=>{spots(PLUTO_D,t*.03,x,y,R*.75,"rgba(110,60,45,.45)");spots(PLUTO_H,t*.03+2.4,x,y,R*.75,"rgba(255,248,236,.75)")});}
+ else if(k==="oort"){const sx=x-R*.2,sy=y;c.globalCompositeOperation="lighter";const sh=img("shell",R*3.6,shellImg);c.drawImage(sh,sx-R*1.8,sy-R*1.8,R*3.6,R*3.6);glow(sx,sy,R*.9,"255,230,180",.9);spikes(sx,sy,R*.7,"255,240,210",.2);
+  const cxm=x+R*.9,cym=y-R*.55,ang=Math.atan2(cym-sy,cxm-sx);c.save();c.translate(cxm,cym);c.rotate(ang);const tg=c.createLinearGradient(0,0,R*1.6,0);tg.addColorStop(0,"rgba(170,220,255,.7)");tg.addColorStop(1,"rgba(170,220,255,0)");c.fillStyle=tg;c.beginPath();c.moveTo(0,-R*.04);c.quadraticCurveTo(R*.8,-R*.2,R*1.6,-R*.28);c.lineTo(R*1.6,R*.2);c.quadraticCurveTo(R*.8,R*.12,0,R*.04);c.fill();c.restore();glow(cxm,cym,R*.12,"220,240,255",1);c.globalCompositeOperation="source-over";}
+ else if(k==="alpha"){c.globalCompositeOperation="lighter";const p=Math.sin(t*.6)*.04;glow(x-R*.3,y,R*1.4,"255,235,190",.85);glow(x-R*.3,y,R*.25,"255,255,245",1);spikes(x-R*.3,y,R*1.3*(1+p),"255,245,220",.15);glow(x+R*.35,y+R*.15,R*1.1,"255,180,110",.75);glow(x+R*.35,y+R*.15,R*.18,"255,240,220",1);spikes(x+R*.35,y+R*.15,R*.9*(1-p),"255,210,170",.15);glow(x+R*1.2,y-R*.9,R*.35,"255,90,70",.9);c.globalCompositeOperation="source-over";}
+ else if(k==="orion"){c.globalCompositeOperation="lighter";const S=R*3.2,n=img("orion",S,nebulaImg);c.save();c.translate(x,y);c.rotate(Math.sin(t*.05)*.05);c.drawImage(n,-S/2,-S/2,S,S);c.restore();[[0,0],[.08,.05],[-.06,.07],[.03,-.08]].forEach(([dx,dy])=>{glow(x+dx*R,y+dy*R,R*.18,"230,240,255",1);spikes(x+dx*R,y+dy*R,R*.3,"230,240,255",.3)});c.globalCompositeOperation="source-over";}
+ else if(k==="core"){c.globalCompositeOperation="lighter";const S=R*3.6,n=img("core",S,s=>galaxyImg(s,0,21,true));c.save();c.translate(x,y);c.rotate(-.18);c.drawImage(n,-S/2,-S/2,S,S);c.restore();c.globalCompositeOperation="source-over";}
+ else if(k==="andromeda"){c.globalCompositeOperation="lighter";const S=R*3.4,n=img("andro",S,s=>galaxyImg(s,0,33,false));c.save();c.translate(x,y);c.rotate(-.55);c.scale(1,.42);c.rotate(t*.01);c.drawImage(n,-S/2,-S/2,S,S);c.restore();c.globalCompositeOperation="source-over";}
+ else if(k==="edge"){c.globalCompositeOperation="lighter";const S=R*3.4,n=img("web",S,webImg);c.save();c.translate(x,y);c.rotate(t*.008);c.drawImage(n,-S/2,-S/2,S,S);c.restore();c.globalCompositeOperation="source-over";}
+ c.restore()}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+ if(scene.p<1){scene.p=Math.min(1,scene.p+dt/(RM?.6:2.4))}
+ const p=scene.p;warp=RM?0:(p<1?Math.sin(p*Math.PI):0);
+ if(bgFade<1)bgFade=Math.min(1,bgFade+dt/2);
+ c.fillStyle="#02030a";c.fillRect(0,0,W,H);
+ const vg=c.createRadialGradient(W*.6,H*.45,0,W*.6,H*.45,Math.max(W,H)*.8);vg.addColorStop(0,"#0b0f2a");vg.addColorStop(1,"#02030a");c.fillStyle=vg;c.fillRect(0,0,W,H);
+ if(bgOld&&bgFade<1){c.globalAlpha=1-bgFade;c.drawImage(bgOld,0,0,W,H)}if(bg){c.globalAlpha=bgFade;c.drawImage(bg,0,0,W,H)}c.globalAlpha=1;
+ const f=Math.max(W,H)*.5,cx=W/2,cy=H/2,spd=(RM?0:.006)+warp*.9;
+ c.globalCompositeOperation="lighter";
+ for(const s of stars){s.z-=spd*dt;if(s.z<=.03){Object.assign(s,newStar(Math.random,false));continue}
+  const sx=cx+s.x/s.z*f,sy=cy+s.y/s.z*f;if(sx<-40||sx>W+40||sy<-40||sy>H+40){if(s.z<.5){Object.assign(s,newStar(Math.random,false))}continue}
+  const b=Math.min(1,(1.08-s.z)*1.4)*(RM?1:.75+.25*Math.sin(T*2+s.t)),sz=s.s*(1.25-s.z)*1.4;
+  if(warp>.04){const tz=s.z+warp*.09,tx=cx+s.x/tz*f,ty=cy+s.y/tz*f;c.strokeStyle=`rgba(${s.col},${b})`;c.lineWidth=Math.max(.6,sz*.8);c.beginPath();c.moveTo(tx,ty);c.lineTo(sx,sy);c.stroke()}
+  else{c.fillStyle=`rgba(${s.col},${b})`;c.fillRect(sx-sz/2,sy-sz/2,sz,sz);if(sz>1.6&&b>.8){c.fillStyle=`rgba(${s.col},.12)`;c.beginPath();c.arc(sx,sy,sz*2.2,0,7);c.fill()}}}
+ c.globalCompositeOperation="source-over";
+ const P=place(),bob=RM?0:Math.sin(T*.5)*P.R*.02;
+ if(p<1){const e=p<.5?p*2:(p-.5)*2;
+  if(p<.5)drawBody(WAY[scene.from].k,P.x+(P.x-cx)*e*1.5,P.y+bob+(P.y-cy)*e*1.5,P.R*(1+e*2.2),1-e);
+  else drawBody(WAY[scene.cur].k,P.x,P.y+bob,P.R*(.25+.75*(1-(1-e)**3)),e);
+  if(warp>.3){const fl=c.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.6);fl.addColorStop(0,`rgba(180,200,255,${(warp-.3)*.25})`);fl.addColorStop(1,"rgba(180,200,255,0)");c.fillStyle=fl;c.fillRect(0,0,W,H)}}
+ else drawBody(WAY[scene.cur].k,P.x,P.y+bob,P.R,1);
+ requestAnimationFrame(frame)}
+function label(){const w=WAY[scene.cur],P=place();$("placeN").textContent=w.n;$("placeD").textContent=w.k==="earth"?"Starting point":w.d+" from Earth";const pl=$("place");const off=["orion","core","andromeda","edge","oort"].includes(w.k)?1.55:w.k==="saturn"?1.25:1.3;pl.style.left=P.x+"px";pl.style.top=Math.min(H-60,P.y+P.R*off)+"px";pl.style.opacity=scene.p<1?0:1}
+function travel(i,instant){if(i===scene.cur){label();return}const reg=WAY[i].r!==WAY[scene.cur].r;scene.from=scene.cur;scene.cur=i;scene.p=instant?1:0;if(reg||instant){bgOld=bg;bg=makeBg(WAY[i].r);bgFade=instant?1:0}$("place").style.opacity=0;setTimeout(label,instant?0:(RM?600:2400))}
+addEventListener("resize",resize);
+
+// ---------- Game ----------
+let S,timer=null,revealAt=0;
+const fresh=()=>({view:"home",mode:"daily",day:dayNo(),qs:[],i:0,res:[],wrong:0,left:SECS,phase:"",near:null,fb:"",last:""});
+const score=()=>S.res.reduce((s,r)=>s+r.pts,0);
+function route(sc){const cur=wpAt(sc),nx=WAY[cur+1];return `<div class="route" aria-hidden="true">${WAY.map((w,i)=>`<i class="${i<cur?"past":i===cur?"now":""}"></i>`).join("")}</div><p class="where">Now at <b>${WAY[cur].n}</b>${nx?` · next stop ${esc(nx.n)} in ${nx.at-sc} pts`:" · you made it to the end"}</p>`}
+function render(){
+ $("dayLbl").textContent=S.mode==="daily"?`Mission #${S.day}`:"Practice flight";
+ const st=$("stage");
+ if(S.view==="home")st.innerHTML=home();
+ else if(S.view==="stats")st.innerHTML=stats();
+ else if(S.view==="end")st.innerHTML=end();
+ else if(S.phase==="reveal")st.innerHTML=reveal();
+ else st.innerHTML=play();
+ const inp=$("ans");if(inp&&S.phase==="play"&&!S.near)inp.focus();
+ const nx=$("next");if(nx)setTimeout(()=>nx.focus(),50);
+}
+const tierRows=()=>TIERS.map(t=>`<div class="tier"><b style="color:${t.c}">${t.n}</b><span><i style="width:${t.p}%;background:${t.c}"></i></span><em>${t.p}</em></div>`).join("");
+const emo=res=>res.map(r=>r.tier<0?"⬛":TIERS[r.tier].e).join("");
+function home(){const db=store.get(),done=db.days[S.day];return `<div class="card hero"><h2>The rarer the answer, the farther you fly.</h2>
+<p class="lead">7 questions, 25 seconds of fuel each. Give a correct answer that few other players would think of. Every point carries you further from Earth, out to the edge of the observable universe.</p>
+<div class="row">${done?`<button class="go" id="practice">Practice flight</button>`:`<button class="go" id="start">Launch</button><button class="go alt" id="practice">Practice flight</button>`}</div>
+${done?`<p class="lead">Today you reached <b>${esc(WAY[wpAt(done.score)].n)}</b> · ${done.score} pts · ${done.tiers.map(t=>t<0?"⬛":TIERS[t].e).join("")}</p>`:""}
+<div class="tiers"><h3>Rarity and points</h3>${tierRows()}</div>
+<p class="note">Answer in any language: “Möhre”, “zanahoria” and “carotte” all count as Carrot. Wrong guesses cost ${PEN} points, and near-misses get a “Did you mean …?” instead of a silent autocorrect.</p>
+<p class="note">Prototype · answer frequencies are estimated sample values, not real player data.</p></div>`}
+function play(){const q=Q[S.qs[S.i]],pct=S.left/SECS*100,pre=S.phase==="pre";
+ return `<div class="card">${route(score())}<div class="qhead"><span>Question ${S.i+1} of ${ROUNDS}</span><span>${score()} pts</span></div>
+<h2 class="q">${esc(q.t)}</h2>${pre?`<div class="count" id="cd">${Math.max(1,Math.ceil(S.left-SECS))}</div>`:""}
+<div class="fuel ${pct<30&&!pre?"low":""}"><i id="fuelbar" style="width:${pre?100:pct}%"></i></div><div class="fuellbl"><span>Fuel</span><span id="fuels">${pre?SECS:Math.ceil(S.left)} s</span></div>
+<form id="f"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${pre?"Get ready …":"Your answer, any language"}" aria-label="Answer" ${pre||S.near?"disabled":""}><button class="go" ${pre||S.near?"disabled":""}>Send</button></form>
+<div class="fb" id="fb">${fbHtml()}</div></div>`}
+function fbHtml(){if(S.near)return `<div class="ask">Did you mean “<b>${esc(S.near.name)}</b>”?<button class="go" id="yes" type="button">Yes</button><button class="go alt" id="no" type="button">No</button></div>`;
+ if(S.fb)return `<span class="bad">${esc(S.fb)}</span> <button class="ghost" id="sugg" type="button">Missing? Suggest it</button>`;
+ return S.wrong?`<span class="bad">${S.wrong} miss${S.wrong>1?"es":""} (−${S.wrong*PEN})</span>`:""}
+function reveal(){const r=S.res[S.i],q=Q[S.qs[S.i]],t=r.tier>=0?TIERS[r.tier]:null;
+ const top=[...q.list].sort((a,b)=>b.pct-a.pct).slice(0,5);if(r.name&&!top.some(x=>x.name===r.name))top.push(q.list.find(x=>x.name===r.name));
+ const mx=top[0].pct,rare=q.list.filter(x=>x.pct<0.5&&x.name!==r.name),pk=[],rr=rng(S.day*31+S.i);while(pk.length<3&&rare.length)pk.push(rare.splice(Math.floor(rr()*rare.length),1)[0].name);
+ const tr=r.name&&r.typed&&keys(r.typed)[0]!==keys(r.name)[0];
+ return `<div class="card">${route(score())}<div class="qhead"><span>Question ${S.i+1} of ${ROUNDS}</span><span>${esc(q.t)}</span></div>
+${t?`<p style="margin:14px 0 0"><span class="badge" style="background:${t.c}">${t.n}</span></p><h2 class="big">${esc(r.name)}</h2>${tr?`<p class="trans">You typed “${esc(r.typed)}”, counted as ${esc(r.name)}</p>`:""}
+<p class="lead">You and ${fmt(r.pct)}% of players · <b>+${r.pts} pts</b>${r.wrong?` · ${r.wrong} miss${r.wrong>1?"es":""} (−${r.wrong*PEN})`:""}</p>`:`<h2 class="big">Out of fuel</h2><p class="lead">No valid answer, 0 points.</p>`}
+<div class="bars">${top.map(x=>`<div class="bar ${x.name===r.name?"me":""}"><span>${esc(x.name)}</span><span class="t"><i style="width:${Math.max(2,x.pct/mx*100)}%"></i></span><em>${fmt(x.pct)}%</em></div>`).join("")}</div>
+${pk.length?`<p class="rare">Rare finds: <b>${pk.map(esc).join("</b>, <b>")}</b></p>`:""}
+<div class="row"><button class="go" id="next">${S.i+1<ROUNDS?"Next question":"Finish flight"}</button></div></div>`}
+function shareText(){const sc=score();return `Far Out ${S.mode==="daily"?"#"+S.day:"practice"} · ${sc}/${ROUNDS*100}\nReached: ${WAY[wpAt(sc)].n}\n${emo(S.res)}`}
+function streak(db){let n=0,d=S.day;if(!db.days[d])d--;while(db.days[d]){n++;d--}return n}
+function end(){const sc=score(),db=store.get(),w=WAY[wpAt(sc)];return `<div class="card">${route(sc)}<h2 class="big">${esc(w.n)}</h2><p class="lead">${w.k==="earth"?"You never left the launch pad.":esc(w.d)+" from Earth"} · <b>${sc} of ${ROUNDS*100} pts</b>${S.mode==="daily"?` · streak ${streak(db)} day${streak(db)===1?"":"s"}`:" · practice, not counted"}</p>
+<div class="share">${emo(S.res)}</div>
+<div class="bars">${S.res.map(r=>`<div class="bar"><span>${r.name?esc(r.name):"missed"}</span><span class="t"><i style="width:${r.pts}%;background:${r.tier<0?"#444":TIERS[r.tier].c}"></i></span><em>${r.pts}</em></div>`).join("")}</div>
+<div class="row"><button class="go" id="copy">Copy result</button><button class="go alt" id="practice">Practice flight</button></div><div id="copyOut"></div></div>`}
+function stats(){const db=store.get(),v=Object.values(db.days),cnt=[0,0,0,0,0,0];v.forEach(x=>x.tiers.forEach(t=>cnt[t<0?5:t]++));const mx=Math.max(1,...cnt),best=v.reduce((m,x)=>Math.max(m,x.score),0),avg=v.length?Math.round(v.reduce((s,x)=>s+x.score,0)/v.length):0;
+ return `<div class="card"><h2 style="font-size:36px">Flight log</h2><div class="stats"><div><b>${v.length}</b><span>Missions</span></div><div><b>${streak(db)}</b><span>Day streak</span></div><div><b>${best}</b><span>Best score</span></div><div><b>${avg}</b><span>Average</span></div></div>
+<p class="where">Farthest point reached: <b>${esc(WAY[wpAt(best)].n)}</b></p>
+<h3>Your answers by tier</h3><div class="bars">${[...TIERS.map((t,i)=>[t.n,cnt[i],t.c]),["Missed",cnt[5],"#444"]].map(([n,k,col])=>`<div class="bar"><span>${n}</span><span class="t"><i style="width:${k/mx*100}%;background:${col}"></i></span><em>${k}</em></div>`).join("")}</div>
+<p class="note">${db.sugg.length} answer${db.sugg.length===1?"":"s"} suggested${db.sugg.length?": "+db.sugg.slice(-8).map(s=>esc(s.a)).join(", "):""}. In the full game they go to a review queue.</p></div>`}
+
+function begin(mode){S=fresh();S.mode=mode;S.qs=pick(mode==="daily"?rng(S.day*7919):rng(Date.now()%1e9));S.view="play";travel(0,true);startQ()}
+function startQ(){S.left=SECS+3;S.phase="pre";S.wrong=0;S.near=null;S.fb="";render();tick()}
+function tick(){clearInterval(timer);let lt=performance.now();timer=setInterval(()=>{const now=performance.now();S.left-=(now-lt)/1000;lt=now;
+ if(S.phase==="pre"){const cd=$("cd");if(S.left<=SECS){S.phase="play";render()}else if(cd)cd.textContent=Math.max(1,Math.ceil(S.left-SECS));return}
+ if(S.phase!=="play"){clearInterval(timer);return}
+ const b=$("fuelbar"),s=$("fuels");if(b){b.style.width=Math.max(0,S.left/SECS*100)+"%";b.parentNode.classList.toggle("low",S.left/SECS<.3)}if(s)s.textContent=Math.max(0,Math.ceil(S.left))+" s";
+ if(S.left<=0)finish(null)},100)}
+function finish(hit){clearInterval(timer);const t=hit?TIERS.indexOf(tierOf(hit.pct)):-1;S.res[S.i]={name:hit?hit.name:"",typed:hit?S.last:"",pct:hit?hit.pct:0,tier:t,wrong:S.wrong,pts:hit?Math.max(0,TIERS[t].p-S.wrong*PEN):0};S.near=null;S.phase="reveal";revealAt=performance.now();render();travel(wpAt(score()))}
+function next(){if(performance.now()-revealAt<350)return;S.i++;if(S.i<ROUNDS){startQ();return}S.view="end";S.phase="";if(S.mode==="daily"){const db=store.get();db.days[S.day]={score:score(),tiers:S.res.map(r=>r.tier)};store.set(db)}render()}
+function submit(){const inp=$("ans"),v=inp.value.trim();if(!v)return;const q=Q[S.qs[S.i]],m=match(q,v);S.last=v;
+ if(m.hit)return finish(m.hit);
+ if(m.near){S.near=m.near;S.fb="";render();return}
+ S.wrong++;S.fb=`“${v}” is not on the list (−${PEN})`;inp.value="";$("fb").innerHTML=fbHtml();inp.focus()}
+
+document.addEventListener("submit",e=>{e.preventDefault();if(S.phase==="play"&&!S.near)submit()});
+document.addEventListener("click",async e=>{const btn=e.target.closest("button");const id=btn?.id;if(!id)return;
+ if(id==="start")begin("daily");
+ else if(id==="practice")begin("practice");
+ else if(id==="homeBtn"){clearInterval(timer);S=fresh();render();travel(0)}
+ else if(id==="statsBtn"){clearInterval(timer);S=fresh();S.view="stats";render();const db=store.get();travel(wpAt(Object.values(db.days).reduce((m,x)=>Math.max(m,x.score),0)))}
+ else if(id==="next")next();
+ else if(id==="yes")finish(S.near);
+ else if(id==="no"){S.wrong++;S.fb=`“${S.last}” doesn't count (−${PEN})`;S.near=null;render()}
+ else if(id==="sugg"){const db=store.get();db.sugg.push({q:Q[S.qs[S.i]].t,a:S.last});store.set(db);btn.textContent="Saved";btn.disabled=true;$("ans")?.focus()}
+ else if(id==="copy"){const t=shareText();try{await navigator.clipboard.writeText(t);btn.textContent="Copied"}catch{$("copyOut").innerHTML=`<textarea rows="4" readonly>${esc(t)}</textarea>`;$("copyOut").firstChild.select()}}
+});
+window.claude?.hot?.snapshot?.(()=>S);
+function start(d){S=d&&d.view?d:fresh();if(S.mode==="daily"&&S.day!==dayNo()&&S.view!=="end")S=fresh();resize();scene.cur=S.view==="play"||S.view==="end"?wpAt(score()):0;scene.p=1;label();render();if(S.view==="play"&&(S.phase==="play"||S.phase==="pre"))tick();requestAnimationFrame(t=>{last=t;frame(t)})}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

@@ -133,14 +133,15 @@ Stand: 17.12.2026. Fast alles stammt aus Suchergebnis-Auszügen und Drittseiten 
 - https://www.bisecthosting.com/de-de/blog/minellion-the-minecraft-krillion
 - https://boards.straightdope.com/t/krillion-another-daily-web-game-to-play/1035441
 
-## Prototyp „Tiefgang“
+## Prototyp „Far Out“
 
-Spielbarer Prototyp in [`tiefgang/index.html`](../tiefgang/index.html), eine eigenständige Datei ohne Build. Einfach im Browser öffnen.
+Spielbarer Prototyp in [`farout/index.html`](../farout/index.html), eine eigenständige Datei ohne Build. Er löst den ersten Entwurf „Tiefgang“ (Tauchoptik) ab.
 
-- Täglicher Tauchgang: 7 Fragen pro Tag (gleich für alle, aus dem Datum berechnet) mit 25 s „Luft“ und 3 s Vorlauf.
-- Eigene Stufen: Brandung 10 · Riff 30 · Zwielicht 60 · Tiefsee 85 · Graben 100 Punkte, 1 Punkt = 10 m.
-- Strenger Abgleich: Umlaute, ß und Artikel werden normalisiert und Aliase akzeptiert. Knappe Tippfehler lösen eine Rückfrage „Meintest du …?“ aus, es wird nie still korrigiert. Falsche Eingaben kosten 5 Punkte.
-- Auflösung nach jeder Frage: Balken der häufigsten Antworten, deine Antwort markiert, dazu „seltene Fundstücke“.
-- Ergebniskarte mit Emojis zum Kopieren, Streak, Logbuch (Statistik), kostenlose Übungsrunden.
-- Knopf „Fehlt? Vorschlagen“ sammelt fehlende Antworten (vorerst lokal).
-- 21 deutsche Fragen. Die Häufigkeiten sind **geschätzte Beispielwerte**. Im echten Spiel kämen sie live aus den Antworten der Spieler (Backend nötig).
+- **Englisch** für ein größeres Publikum. Antworten in anderen Sprachen werden beim Absenden auf den englischen Begriff abgebildet („Möhre“, „zanahoria“, „carotte“ → Carrot). Derzeit läuft das über Alias-Listen (Deutsch, Spanisch, Französisch, Italienisch). Im fertigen Spiel käme ein Wörterbuch (z. B. Wikidata-Labels) oder eine Übersetzungs-API hinzu.
+- **Weltraumreise statt Tauchgang:** Punkte bringen dich weiter von der Erde weg. Erde → Mond → Mars → Jupiter → Saturn → Neptun → Pluto → Oortsche Wolke → Alpha Centauri → Orionnebel → Galaktisches Zentrum → Andromeda → Rand des beobachtbaren Universums (13 Stationen, ungefähre echte Entfernungen).
+- **Grafik:** Animierter Canvas mit 3D-Sternfeld und Warp-Effekt beim Weiterreisen, Nebeln je nach Region, pixelweise beleuchteter Erde mit prozeduralen Kontinenten und Wolken, Saturnringen sowie gezeichneten Galaxien und kosmischem Netz. Respektiert „Bewegung reduzieren“.
+- **Stufen:** Orbit 10 · Planetary 30 · Interstellar 60 · Galactic 85 · Singularity 100.
+- Strenger Abgleich mit „Did you mean …?“, −5 Punkte pro Fehlversuch, Plural-Erkennung („dolphins“ → Dolphin).
+- Teilbare Ergebniskarte, Streak, Flight Log, Übungsflüge, „Missing? Suggest it“.
+- 21 Fragen, darunter neu „Name a US state“, „Name a river“ und „Name a planet, moon or dwarf planet“. Die Häufigkeiten sind **geschätzte Beispielwerte**.
+- **Vor dem Start:** prüfen, ob der Name „Far Out“ als Marke frei ist.
