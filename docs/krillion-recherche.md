@@ -1,0 +1,116 @@
+# Krillion – Recherche für ein eigenes Spiel
+
+Stand: 17.12.2026. Fast alles stammt aus Suchergebnis-Auszügen und Drittseiten (Guides, News, Lösungsseiten). Die Seite krillion.io selbst konnte nicht geöffnet werden. Unsichere Punkte sind mit ⚠️ markiert.
+
+## Was ist Krillion?
+
+- Kostenloses Trivia-Spiel im Browser (krillion.io), ohne Download und ohne Konto spielbar.
+- Gemacht von „kp“ (laut einer Quelle ein 23-jähriger US-Informatiker ⚠️), gestartet am 15.07.2026.
+- Angeblich rund 6 Mio. tägliche Spieler im Dezember 2026 ⚠️.
+- Idee: Auf offene Fragen eine **möglichst seltene, aber richtige** Antwort geben. Das Prinzip ähnelt der UK-Show *Pointless* oder einem umgedrehten *Familien-Duell*.
+
+## Features des Originals
+
+### Daily Dive (Hauptmodus)
+- 7 Fragen pro Tag, für alle Spieler gleich.
+- 25 Sekunden pro Frage, davor ca. 3 Sekunden Vorschau ⚠️.
+- Seltenheits-Stufen mit Punkten:
+
+  | Stufe | Punkte |
+  |---|---|
+  | Plankton | 10 |
+  | Schooler | 30 |
+  | Rare | 60 |
+  | Deep Cut | 85 |
+  | One in a Krillion | 100 |
+
+  Eine Quelle nennt zusätzlich „Too Clever“ mit 15 Punkten ⚠️.
+- Falsche Antwort oder abgelaufene Zeit: 0 Punkte. Keine Leben, keine Strafpunkte.
+- Ozean-Thema: 1 Punkt = 10 m Tiefe, das Maximum ist 700 Punkte = 7.000 m.
+- Antworten werden per Autokorrektur bzw. unscharfem Abgleich gegen eine kuratierte Liste mit zehntausenden Antworten und Schreibvarianten geprüft.
+- Die Seltenheit wird **vorab kuratiert** und nicht live aus echten Spielerantworten berechnet.
+- Nach dem Spiel gibt es einen Antwortbogen mit allen Antworten pro Stufe.
+- Teilbare Ergebniskarte mit Punkten, Tiefe und einem Emoji pro Runde, ohne Spoiler.
+- Statistikseite mit Streak (Tage in Folge) ⚠️.
+- Durchnummerierte Tage (z. B. #138 = 30.11.2026).
+- Tageswechsel um Mitternacht New Yorker Zeit, für alle gleichzeitig.
+
+### Puffer Party (Multiplayer, kostenlos)
+- Alle Spieler beantworten abwechselnd dieselbe Frage. Schon genannte Antworten sind gesperrt.
+- Ein Kugelfisch-Timer wird weitergereicht. Wer ihn platzen lässt, verliert ein Leben.
+- Jeder startet mit 2 Leben. Bei 600 Punkten gibt es ein Extra-Leben, und seltene Antworten füllen den Balken schneller.
+- Wer zuletzt „über Wasser“ ist, gewinnt.
+- Lobbys mit 1v1, 3, 4–6 oder 8–10 Spielern.
+- Räume sind öffentlich gelistet oder privat per Code. Außerdem gibt es zufälliges Matchmaking.
+- Ein gewerteter Modus wird erwähnt ⚠️.
+
+### Monetarisierung und Konto
+- Archiv vergangener Tage und Unlimited bzw. „Endless Dive“: einmalig ca. 5 $ ⚠️ (andere Quelle: 12,99 $ All-Access).
+- Jeder Kauf entfernt die Werbung.
+- Google-Konto verknüpfen, damit der Kauf auf allen Geräten gilt. Käufe lassen sich wiederherstellen.
+- Themen-Pakete (z. B. Geografie, Filme, Sport). Preis unklar ⚠️.
+
+### Umfeld
+- Fan-Ableger: Minellion (nur Minecraft-Fragen, 20 s Timer), Mineillion, krillion.game, PlayDaily, UnlimitedKrillion.com.
+- Lösungsseiten veröffentlichen täglich die Antworten (PC Guide, TheWordFinder …).
+
+## Bekannte Schwächen des Originals
+
+1. **„James-Methode“:** Man tippt überall „James“ oder Unsinn ein, und die Autokorrektur macht daraus eine gute Antwort. „James“ wurde in 2 Tagen 1.275.309-mal eingegeben, und Ludwig erzielte blind seinen Bestwert. Der Entwickler gibt zu, das sei „way out of hand“.
+2. Die Autokorrektur ändert auch ehrliche Antworten und kann sie dabei eine Stufe abwerten.
+3. Weil die Seltenheit fest vorgegeben ist und die Antworten täglich veröffentlicht werden, ist Schummeln trivial.
+4. Kuratierte Listen übersehen richtige Antworten.
+5. Kein Abzug für falsche Antworten, also lohnt sich Raten immer.
+6. Keine Freundes-Ranglisten, keine Erfolge, nur Englisch, Archiv kostenpflichtig.
+
+## Vorschläge für dein eigenes Spiel
+
+### Fairness und Anti-Cheat
+1. **Live-Seltenheit aus echten Spielerantworten** („17 % der Spieler haben das auch gesagt“). Dadurch gibt es nichts, was man vorab nachschlagen kann.
+2. **Kaltstart lösen:** Eine kuratierte Schätzung mit den Live-Zahlen mischen. Je mehr Spieler mitmachen, desto stärker zählen die Live-Zahlen.
+3. **Vorläufige Punkte tagsüber, endgültige um Mitternacht.** Das ist fair und gibt einen Grund wiederzukommen.
+4. **Strenger Abgleich:** Tippfehler nur bei langen Wörtern tolerieren, „Meintest du X?“ vor dem Absenden fragen und nie still korrigieren.
+5. **Strafpunkte für Unsinn** wie bei *Pointless*, z. B. −10 Punkte.
+6. **Synonyme und Aliase zusammenfassen** (NYC = New York City), über Normalisierung und eine Alias-Tabelle.
+7. **Fragen-Varianten bzw. gemischte Reihenfolge pro Spieler**, damit veröffentlichte Lösungslisten weniger nützen.
+8. **Verdächtige Konten erkennen** (identische Antwort-Sets, unmöglich schnelle Eingaben).
+
+### Spielspaß
+9. **Reveal nach jeder Frage:** Balkendiagramm der häufigsten Antworten mit „Du und 37 andere“.
+10. **„Antwort vorschlagen“-Knopf** für fehlende Antworten, über eine Moderationsschlange.
+11. **Entspannter Modus ohne Timer**, separat gewertet: barrierefreier und mit weniger Tippfehlern.
+12. **Joker bzw. Power-ups:** z. B. einmal pro Tag +10 Sekunden oder einen Tipp zur Kategorie.
+13. **Klare Regeln mit Beispielen** pro Frage (was zählt, was nicht).
+14. **Tiebreaker:** zuerst die benötigte Zeit, dann die seltenste Einzelantwort.
+
+### Sozial und Motivation
+15. **Freundes- und Gruppen-Ranglisten** (wie Wordle-Gruppen), auch für Vereine oder Klassen.
+16. **Erfolge und Kosmetik:** Taucheranzüge, Fisch-Skins, Abzeichen für 7.000 m.
+17. **Streamer-Modus:** Antworten verbergen, der Chat stimmt ab.
+18. **Mehrsprachig, Deutsch zuerst.** Der deutsche Markt ist praktisch leer, und Seltenheit ist pro Sprache bzw. Region spannender.
+19. **PWA mit Push-Erinnerung**, damit der Streak nicht reißt (passt zum vorhandenen Vite-/PWA-Setup dieses Repos).
+20. **Kostenloses Archiv bzw. Übungsmodus.** Klone existieren genau deshalb, weil das Archiv im Original Geld kostet.
+21. **Eigene Fragen-Packs von der Community** und private Räume mit eigenen Fragen, ideal für Partys.
+
+## Technik-Skizze (Minimalversion)
+
+- Frontend: Vite + TypeScript als PWA (wie in diesem Repo).
+- Backend: Datenbank mit einer Tabelle `answers(prompt_id, normalized_answer, count)`. Seltenheit = `count / total`, daraus ergibt sich die Stufe.
+- Normalisierung: Kleinbuchstaben, Akzente entfernen, Alias-Tabelle, Levenshtein ≤ 1 erst ab 6 Buchstaben.
+- Tagesfragen: Rotation über eine vorbereitete Liste, nach Datum ausgewählt.
+- Multiplayer: WebSocket-Räume mit Code.
+
+## Quellen
+
+- https://beebom.com/puzzle/krillion/
+- https://www.dexerto.com/twitch/krillion-creator-considers-scrapping-autocorrect-as-ludwig-gets-best-score-blindfolded-3431914/
+- https://mobilesyrup.com/2026/11/30/trivia-game-krillion-dive-deep-rare-answers
+- https://aiidelist.com/blog/krillion-game-guide-how-to-play-rare-answers.md
+- https://en.everybodywiki.com/Krillion
+- https://similarlabs.com/blog/krillion-unlimited-guide
+- https://www.gamingdeputy.com/france/krillion-puffer-party-regles-astuces/
+- https://www.pcguide.com/news/todays-krillion-prompts-answers-including-one-in-a-krillion-for-december-14-dive-152/
+- https://www.thewordfinder.com/misc-solvers/krillion-answers/
+- https://streamscharts.com/games/krillion
+- https://www.bisecthosting.com/de-de/blog/minellion-the-minecraft-krillion
+- https://boards.straightdope.com/t/krillion-another-daily-web-game-to-play/1035441
