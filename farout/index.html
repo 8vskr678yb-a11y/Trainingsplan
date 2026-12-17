@@ -213,8 +213,30 @@ const TIERS=[
  {n:"Intergalactic",min:0,p:100,c:"#ffd36b"},
  {n:"Singularity",min:-1,p:200,c:"#ffffff",sp:1}];
 const SING=5;
-// One hidden answer per question and day: picked among the rarest entries on the list.
-function singOf(q,seed){const lo=Math.min(...q.list.map(x=>x.pct));const c=q.list.filter(x=>x.pct<=lo+1e-9);const r=rng(seed);return c[Math.floor(r()*c.length)].name}
+// Hand-picked Singularity candidates per question: valid, on the list, but answers almost nobody gives.
+const SINGS={
+ "Name a country in Europe.":["Moldova","North Macedonia","Montenegro","Kosovo","San Marino"],
+ "Name an animal that lives in the ocean.":["Nudibranch","Vampire squid","Mantis shrimp","Sea dragon","Blobfish","Horseshoe crab"],
+ "Name a fruit.":["Mangosteen","Soursop","Rambutan","Physalis","Quince","Kumquat"],
+ "Name a US state.":["North Dakota","South Dakota","Rhode Island","Delaware","New Hampshire"],
+ "Name a musical instrument.":["Hammered dulcimer","Theremin","Erhu","Koto","Harmonium","Ocarina","Zither"],
+ "Name a sport played with a ball.":["Sepak takraw","Jai alai","Korfball","Fistball","Goalball","Teqball","Wallyball"],
+ "Name a chemical element.":["Technetium","Hafnium","Rhenium","Tellurium","Gadolinium","Astatine","Thallium","Yttrium"],
+ "Name a vegetable.":["Salsify","Romanesco","Jerusalem artichoke","Rutabaga","Parsley root","Daikon"],
+ "Name a job.":["Taxidermist","Farrier","Glazier","Cartographer","Sommelier","Chimney sweep","Watchmaker"],
+ "Name a part of the human body.":["Philtrum","Uvula","Larynx","Diaphragm","Eardrum","Tailbone","Spleen"],
+ "Name a dog breed.":["Xoloitzcuintli","Komondor","Puli","Mudi","Lagotto Romagnolo","Hovawart","Catahoula","Basenji"],
+ "Name a board or party game.":["Agricola","Gloomhaven","Cascadia","Patchwork","Root","Terraforming Mars","Dominion"],
+ "Name a car brand.":["Tatra","Studebaker","Wartburg","Proton","Rimac","Morgan","Alpina"],
+ "Name a river.":["Salween","Irrawaddy","Syr Darya","Amu Darya","Okavango","Limpopo","Scheldt"],
+ "Name a spice or herb.":["Asafoetida","Epazote","Annatto","Long pepper","Galangal","Tonka bean","Hyssop"],
+ "Name a type of tree.":["Dragon's blood tree","Bristlecone pine","Monkey puzzle","Wild service tree","Kapok","Hornbeam"],
+ "Name a language.":["Romansh","Quechua","Navajo","Frisian","Amharic","Tibetan","Maltese"],
+ "Name a bird.":["Shoebill","Kakapo","Secretary bird","Lyrebird","Capercaillie","Hoopoe","Cassowary","Guillemot"],
+ "Name a color.":["Puce","Ecru","Umber","Cerulean","Periwinkle","Vermilion","Carmine","Taupe"],
+ "Name a planet, moon or dwarf planet.":["Gonggong","Quaoar","Dysnomia","Kerberos","Styx","Nereid","Hyperion","Umbriel"],
+ "Name a capital city.":["Ngerulmud","Funafuti","Nuku'alofa","Ouagadougou","Thimphu","Ashgabat","Dushanbe","Antananarivo"]};
+function singOf(q,seed){const names=new Set(q.list.map(x=>x.name)),own=(SINGS[q.t]||[]).filter(n=>names.has(n)),lo=Math.min(...q.list.map(x=>x.pct)),c=own.length?own:q.list.filter(x=>x.pct<=lo+1e-9).map(x=>x.name);const r=rng(seed);return c[Math.floor(r()*c.length)]}
 const WAY=[
  {at:0,n:"Earth",d:"home",k:"earth",r:0},
  {at:30,n:"The Moon",d:"about 1.3 light-seconds away",k:"moon",r:0},
