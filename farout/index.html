@@ -139,6 +139,13 @@ textarea{width:100%;font:inherit;background:var(--void);color:var(--ink);border:
 .score{display:flex;justify-content:center;align-items:baseline;gap:10px;margin:12px 0 0}
 .score b{font:600 46px/1 "Jersey 15",sans-serif;color:var(--gold)}.score span{color:var(--soft)}
 .mini .share{margin:8px 0 0}
+.badge.sing{background:linear-gradient(90deg,#fff,#ffd36b,#ff8fc7,#8fd3ff,#fff)!important;background-size:300% 100%!important;animation:shine 2.4s linear infinite;color:#140f2e}
+@keyframes shine{to{background-position:300% 0}}
+.banner.sing{animation:pop .7s 2s both}
+.banner.sing h2{color:#fff;text-shadow:0 0 18px #ffd36b,0 0 42px #ff8fc7,0 3px 0 var(--void)}
+.singtxt{color:#fff;text-shadow:0 0 10px #ffd36b}
+.chips i.sing{box-shadow:0 0 0 2px #ffd36b,0 0 10px #fff}
+@media (prefers-reduced-motion:reduce){.badge.sing{animation:none}.banner.sing{animation:none}}
 .chips{display:inline-flex;gap:6px;vertical-align:middle}.chips i{width:18px;height:18px;border-radius:4px}
 details{margin-top:16px;text-align:left}
 summary{cursor:pointer;color:var(--soft);font-weight:700;text-align:center;list-style:none;padding:6px}
@@ -203,7 +210,11 @@ const TIERS=[
  {n:"Planetary",min:1.5,p:30,c:"#7ef0c0"},
  {n:"Interstellar",min:0.5,p:60,c:"#c3a6ff"},
  {n:"Galactic",min:0.15,p:85,c:"#ff8fc7"},
- {n:"Singularity",min:0,p:100,c:"#ffd36b"}];
+ {n:"Intergalactic",min:0,p:100,c:"#ffd36b"},
+ {n:"Singularity",min:-1,p:200,c:"#ffffff",sp:1}];
+const SING=5;
+// One hidden answer per question and day: picked among the rarest entries on the list.
+function singOf(q,seed){const lo=Math.min(...q.list.map(x=>x.pct));const c=q.list.filter(x=>x.pct<=lo+1e-9);const r=rng(seed);return c[Math.floor(r()*c.length)].name}
 const WAY=[
  {at:0,n:"Earth",d:"home",k:"earth",r:0},
  {at:30,n:"The Moon",d:"about 1.3 light-seconds away",k:"moon",r:0},
@@ -259,7 +270,8 @@ const buf=document.createElement("canvas"),b=buf.getContext("2d");
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let W=0,H=0,DPR=1,SC=4,PS=4,BW=320,BH=200,T=0,last=performance.now(),bgImg=null,cache={},stars=[];
 let S=null;
-const scene={cur:0,from:0,p:1,dur:2.2,cruise:false,dir:1};
+const scene={cur:0,from:0,p:1,dur:2.2,cruise:false,dir:1,fx:-1,burst:-9};let parts=[];
+const RAINBOW=["#ff5d73","#ffb36b","#ffd36b","#7ef0c0","#7ef0ff","#8fd3ff","#c3a6ff","#ff8fc7"];
 const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
 const bay=(x,y)=>BAY[(y&3)*4+(x&3)];
 const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
@@ -413,29 +425,55 @@ function drawBody(k,x,y,R){x|=0;y|=0;R=Math.max(2,Math.round(R));const t=T,big=W
   if(k==="pluto")sparkle(BW*.07,BH*.12,4,"#fff1b8");
   const p=pplanet(k,RR,rot,k==="saturn");b.drawImage(p.o,x-p.h,y-p.h)}
  else drawDeep(k,x,y,Math.round(R*big))}
+function ring(cx,cy,r,col,dens){const n=Math.max(12,r*6|0);b.fillStyle=col;for(let i=0;i<n;i++){const a=i/n*6.283,x=cx+Math.cos(a)*r|0,y=cy+Math.sin(a)*r|0;if(bay(x,y)<dens)b.fillRect(x,y,1,1)}}
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
- if(scene.p<1){scene.p=Math.min(1,scene.p+dt/scene.dur);if(scene.p>=1)label()}const p=scene.p,fl=p<1;
- // warp envelope: quick ramp up, long cruise, gentle brake
- const warp=RM||!fl?0:Math.min(1,p/.15,(1-p)/.2)*(scene.cruise?.75:1);
+ if(scene.p<1){scene.p=Math.min(1,scene.p+dt/scene.dur);if(scene.p>=1){label();if(scene.fx>=4)scene.burst=T}}const p=scene.p,fl=p<1;
+ // Effects grow with the tier of the answer: -1/0 plain, 2 coloured streaks + trail, 3 thick streaks + shake + glow, 4 hyperspace flash + shockwave, 5 singularity.
+ const fx=fl&&!RM?scene.fx:-1,FX=Math.max(0,fx),TC=fx>=0?TIERS[fx].c:"#fff",sing=fx===SING&&!scene.cruise,S0=.3;
+ let warp=RM||!fl?0:Math.min(1,p/.15,(1-p)/.2)*(scene.cruise?.75:1);
+ if(sing)warp=p<S0?0:Math.min(1,(p-S0)/.08,(1-p)/.2);
+ const P=place(),bob=RM?0:Math.round(Math.sin(T*1.6)),off=P.R*3.4,hx=BW*.74,hy=P.y,hr=sing&&p<S0+.06?3+Math.min(1,p/S0)*P.R*.32:0;
  b.drawImage(bgImg,0,0);
+ const sm=1+FX*.14,lm=1+FX*.4,dr=scene.dir;
  for(const s of stars){const dep=s.k===0?.45:s.k===1?.7:s.k===2?1:1.3;
-  if(warp>.05){const v=BW*1.25*warp*dep,dr=scene.dir;s.x-=v*dt*dr;if(s.x<-4){s.x+=BW+8;s.y=Math.random()*BH|0}else if(s.x>BW+4){s.x-=BW+8;s.y=Math.random()*BH|0}if(s.k===0){px(s.x,s.y,"#6a6290");continue}const L=Math.max(1,v*.035);line(s.x,s.y,s.x+L*dr,s.y,s.c,1);if(s.k>=2)px(s.x,s.y,"#fff");continue}
+  if(hr>0){const dx=hx-s.x,dy=hy-s.y,d=Math.hypot(dx,dy)+1,pull=Math.min(1,p/S0)*BW*2.2/d;s.x+=(dx/d*pull+dy/d*pull*.6)*dt*dep;s.y+=(dy/d*pull-dx/d*pull*.6)*dt*dep;if(d<hr*1.2){s.x=Math.random()*BW;s.y=Math.random()<.5?0:BH-1}
+   line(s.x,s.y,s.x-dx/d*3*dep,s.y-dy/d*3*dep,s.k===0?"#6a6290":s.c,1);continue}
+  if(warp>.05){const v=BW*1.25*warp*dep*sm;s.x-=v*dt*dr;if(s.x<-4){s.x+=BW+8;s.y=Math.random()*BH|0}else if(s.x>BW+4){s.x-=BW+8;s.y=Math.random()*BH|0}
+   if(s.k===0){px(s.x,s.y,FX>=4?RAINBOW[(s.y/5+T*6|0)%8]:"#6a6290");continue}
+   const L=Math.max(1,v*.035*lm|0),col=FX>=4?RAINBOW[(s.y/4+T*10|0)%8]:FX>=2&&s.k>=2?TC:s.c,x0=dr>0?s.x|0:(s.x|0)-L,y0=s.y|0;b.fillStyle=col;b.fillRect(x0,y0,L,1);if(FX>=3&&s.k>=2){b.globalAlpha=.5;b.fillRect(dr>0?x0:x0+L*.3|0,y0+1,L*.7|0,1);b.globalAlpha=1}if(s.k>=2)px(s.x,s.y,"#fff");continue}
   const tw=Math.sin(T*s.sp+s.ph);if(s.k===0){if(tw>-.6)px(s.x,s.y,tw>.5?s.c:"#6a6290")}else if(s.k===1)px(s.x,s.y,s.c);else if(s.k===2){px(s.x,s.y,"#fff");if(tw>.2)sparkle(s.x,s.y,1,s.c)}else sparkle(s.x,s.y,tw>.4?3:tw>-.3?2:1,s.c)}
- const P=place(),bob=RM?0:Math.round(Math.sin(T*1.6)),off=P.R*3.4;
  if(fl&&!scene.cruise){
-  const dr=scene.dir,ex=dr>0?-off:BW+off,en=dr>0?BW+off:-off;
-  if(p<.42){const e=(p/.42)**2;drawBody(WAY[scene.from].k,P.x+e*(ex-P.x),P.y,P.R)}
+  const ex=dr>0?-off:BW+off,en=dr>0?BW+off:-off;
+  if(p<.42){const e=(p/.42)**2;drawBody(WAY[scene.from].k,P.x+e*(ex-P.x),P.y,P.R*(sing?1-.5*Math.min(1,p/S0):1))}
   else if(p>.5){const e=1-(1-(p-.5)/.5)**3;drawBody(WAY[scene.cur].k,en+e*(P.x-en),P.y,P.R)}}
  else if(fl&&scene.cruise)drawBody(WAY[scene.cur].k,P.x-Math.sin(p*Math.PI)*P.R*.35,P.y,P.R);
  else drawBody(WAY[scene.cur].k,P.x,P.y,P.R);
+ // singularity: a black hole opens ahead, swallows the rocket, then spits it into hyperspace
+ if(hr>0)blackHole(hx,hy,hr);
  // rocket: parks next to the body, moves to the centre line while flying
- const park=S&&(S.view==="play"||(W>=900&&S.view!=="back"))?[P.x-P.R*1.5-22,P.y-5]:W>=900?[P.x+P.R*.75,P.y+P.R*.95]:[P.x+P.R*.9,P.y+P.R*.55],fly=W>=900?[BW*.5-11,P.y]:[BW*.5-11,P.y],k=warp<1?warp*warp*(3-2*warp):1;
- const shake=warp>.6&&!RM?(Math.random()<.3?1:0):0;
- rocket(park[0]+(fly[0]-park[0])*k,park[1]+(fly[1]-park[1])*k+bob+shake,warp>.05?8+warp*16+(Math.random()*3|0):3+((T*12|0)%2)+(Math.random()<.2?1:0),scene.dir);
- c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;c.drawImage(buf,0,0,BW*PS,BH*PS);
+ const park=S&&(S.view==="play"||(W>=900&&S.view!=="back"))?[P.x-P.R*1.5-22,P.y-5]:W>=900?[P.x+P.R*.75,P.y+P.R*.95]:[P.x+P.R*.9,P.y+P.R*.55],flyP=[BW*.5-11,P.y-5],k=warp<1?warp*warp*(3-2*warp):1;
+ let rx=park[0]+(flyP[0]-park[0])*k,ry=park[1]+(flyP[1]-park[1])*k+bob,show=true;
+ if(sing&&p<S0){const e=Math.min(1,p/S0)**2.2;rx=park[0]+(hx-11-park[0])*e;ry=park[1]+(hy-5-park[1])*e;show=p<S0*.93}
+ else if(sing&&p<S0+.1){const e=(p-S0)/.1;rx=hx-11+(flyP[0]-hx+11)*e;ry=flyP[1];}
+ const shk=FX>=3&&warp>.5?(fx===SING?2:1):0,sx=shk?Math.round((Math.random()*2-1)*shk):0,sy=shk?Math.round((Math.random()*2-1)*shk):0;
+ // trail particles
+ if(FX>=2&&warp>.3){for(let i=0;i<FX;i++)parts.push({x:rx+(dr>0?2:19),y:ry+5+(Math.random()*4-2),vx:-dr*BW*(.4+Math.random()*.5)*warp,vy:(Math.random()-.5)*8,l:.5+Math.random()*.4,c:Math.random()<.5?"#fff":FX>=4?RAINBOW[Math.random()*8|0]:TC})}
+ parts=parts.filter(q=>(q.l-=dt)>0);for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;px(q.x,q.y,q.c);if(FX>=4&&q.l>.5)px(q.x+1,q.y,q.c)}
+ if(show)rocket(rx,ry,warp>.05?8+warp*(16+FX*3)+(Math.random()*3|0):3+((T*12|0)%2)+(Math.random()<.2?1:0),dr);
+ // shockwave rings
+ if(FX>=4&&fl){const t0=sing?S0:.06,a=(p-t0)*scene.dur;if(a>0&&a<.9){const cx=sing?hx:rx+11;for(let j=0;j<(sing?3:2);j++){const rr=(a-j*.12)*BW*.6;if(rr>2)ring(cx,P.y,rr,j?TC:"#fff",.7-a*.6)}}}
+ // arrival burst for the top tiers
+ const ba=T-scene.burst;if(ba>=0&&ba<1.4){const n=fx===SING||scene.lastFx===SING?22:14,R0=P.R*(1.15+ba*1.6);for(let i=0;i<n;i++){const a=i/n*6.283+ba*.6;sparkle(P.x+Math.cos(a)*R0,P.y+Math.sin(a)*R0*.85,ba<.7?3:2,RAINBOW[i%8])}}
+ if(fl)scene.lastFx=scene.fx;
+ c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;c.drawImage(buf,sx*PS,sy*PS,BW*PS,BH*PS);
+ // glow, tint and flashes on top
+ if(FX>=3&&warp>0){const g=c.createRadialGradient(cv.width/2,cv.height/2,Math.min(cv.width,cv.height)*.3,cv.width/2,cv.height/2,Math.max(cv.width,cv.height)*.75);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,TC+(fx===SING?"55":"33"));c.globalAlpha=warp;c.fillStyle=g;c.fillRect(0,0,cv.width,cv.height);c.globalAlpha=1}
+ let fa=0;if(FX>=4&&fl){const t0=sing?S0:.05;fa=Math.max(0,1-Math.abs(p-t0)*scene.dur/(sing?.35:.22))*(sing?1:.55)}
+ if(sing&&p<S0)fa=Math.max(fa,0);if(ba>=0&&ba<.3&&scene.lastFx===SING)fa=Math.max(fa,(.3-ba)/.3*.7);
+ if(fa>0){c.fillStyle=`rgba(255,250,235,${fa.toFixed(3)})`;c.fillRect(0,0,cv.width,cv.height)}
  requestAnimationFrame(frame)}
 function label(){const w=WAY[scene.cur],P=place();$("placeN").textContent=w.n;$("placeD").textContent=w.k==="earth"?"Starting point":w.d+" from Earth";const pl=$("place");const off=["orion","core","andromeda","edge","oort","alpha"].includes(w.k)?1.62:1.62;pl.style.left=P.x*SC+"px";pl.style.top=Math.min(H-60,(P.y+P.R*off)*SC)+"px";pl.style.visibility=scene.p<1||(S&&S.view!=="stats")?"hidden":"visible"}
-function travel(i,instant,dur,dir){scene.dir=dir||1;const same=i===scene.cur;if(same&&!dur){label();return}const reg=WAY[i].r!==WAY[scene.cur].r;dur=RM?.5:(dur||2.2);
+function travel(i,instant,dur,dir){scene.dir=dir||1;scene.fx=-1;const same=i===scene.cur;if(same&&!dur){label();return}const reg=WAY[i].r!==WAY[scene.cur].r;dur=RM?.5:(dur||2.2);
  scene.from=scene.cur;scene.cur=i;scene.cruise=same;scene.dur=dur;scene.p=instant?1:0;$("place").style.visibility="hidden";
  if(reg)setTimeout(()=>{bgImg=makeBg(WAY[i].r)},instant?0:dur*460);if(instant)label()}
 addEventListener("resize",resize);
@@ -458,10 +496,10 @@ function render(){
  const inp=$("ans");if(inp&&S.phase==="play"&&!S.near)inp.focus();
  const nx=$("next");if(nx)setTimeout(()=>nx.focus(),50);
 }
-const tierRows=()=>TIERS.map(t=>`<div class="tier"><b style="color:${t.c}">${t.n}</b><span><i style="width:${t.p}%;background:${t.c}"></i></span><em>${t.p}</em></div>`).join("");
-const SQ=["\u{1F7E6}","\u{1F7E9}","\u{1F7EA}","\u{1F7E5}","\u{1F7E8}"],MISS="\u2B1B";
+const tierRows=()=>TIERS.map(t=>`<div class="tier"><b style="color:${t.c}">${t.n}</b><span><i style="width:${t.p/2}%;background:${t.c}"></i></span><em>${t.p}</em></div>`).join("")+`<p class="note">Singularity: each question hides exactly one answer, chosen among the rarest. Find it for 200 points and a very special flight.</p>`;
+const SQ=["\u{1F7E6}","\u{1F7E9}","\u{1F7EA}","\u{1F7E5}","\u{1F7E8}","\u2B1C"],MISS="\u2B1B";
 const shareSq=res=>res.map(r=>r.tier<0?MISS:SQ[r.tier]).join("");
-const chips=tiers=>`<span class="chips" role="img" aria-label="${tiers.map(t=>t<0?"missed":TIERS[t].n).join(", ")}">${tiers.map(t=>`<i style="background:${t<0?"#3b2f6b":TIERS[t].c}"></i>`).join("")}</span>`;
+const chips=tiers=>`<span class="chips" role="img" aria-label="${tiers.map(t=>t<0?"missed":TIERS[t].n).join(", ")}">${tiers.map(t=>`<i class="${t===SING?"sing":""}" style="background:${t<0?"#3b2f6b":TIERS[t].c}"></i>`).join("")}</span>`;
 function home(){const db=store.get(),done=db.days[S.day];return `<div class="card mini"><h2>The rarer the answer, the farther you fly.</h2>
 <p class="lead">7 questions, 25 seconds each. Give a correct answer few others would think of. Every point carries you further from Earth.</p>
 <div class="row">${done?`<button class="go" id="practice">Practice flight</button>`:`<button class="go" id="start">Launch</button><button class="go alt" id="practice">Practice flight</button>`}</div>
@@ -482,19 +520,19 @@ function fbHtml(){if(S.near)return `<div class="ask">Did you mean “<b>${esc(S.
  return S.wrong?`<span class="bad">${S.wrong} miss${S.wrong>1?"es":""} (−${S.wrong*PEN})</span>`:""}
 function reveal(){const r=S.res[S.i],q=Q[S.qs[S.i]],t=r.tier>=0?TIERS[r.tier]:null;
  const top=[...q.list].sort((a,b)=>b.pct-a.pct).slice(0,5);if(r.name&&!top.some(x=>x.name===r.name))top.push(q.list.find(x=>x.name===r.name));
- const mx=top[0].pct,rare=q.list.filter(x=>x.pct<0.15&&x.name!==r.name),pk=[],rr=rng(S.day*31+S.i);while(pk.length<3&&rare.length)pk.push(rare.splice(Math.floor(rr()*rare.length),1)[0].name);
+ const mx=top[0].pct,rare=q.list.filter(x=>x.pct<0.15&&x.name!==r.name&&x.name!==S.sing[S.i]),pk=[],rr=rng(S.day*31+S.i);while(pk.length<3&&rare.length)pk.push(rare.splice(Math.floor(rr()*rare.length),1)[0].name);
  const tr=r.name&&r.typed&&keys(r.typed)[0]!==keys(r.name)[0];
  return `<div class="game">${topbar(score())}<div class="qpanel result"><small>${esc(q.t)}</small>
-${t?`<div class="rhead"><span class="badge" style="background:${t.c}">${t.n}</span><h2 class="big">${esc(r.name)}</h2></div>${tr?`<p class="trans">You typed “${esc(r.typed)}”, counted as ${esc(r.name)}</p>`:""}
-<p class="lead">You and ${fmt(r.pct)}% of players · <b>+${r.pts} pts</b>${r.wrong?` · ${r.wrong} miss${r.wrong>1?"es":""} (−${r.wrong*PEN})`:""}</p>`:`<h2 class="big">Out of fuel</h2><p class="lead">No valid answer, 0 points.</p>`}
+${t?`<div class="rhead"><span class="badge ${r.tier===SING?"sing":""}" style="background:${t.c}">${t.n}</span><h2 class="big">${esc(r.name)}</h2></div>${tr?`<p class="trans">You typed “${esc(r.typed)}”, counted as ${esc(r.name)}</p>`:""}
+<p class="lead">${r.tier===SING?"The one hidden answer":`You and ${fmt(r.pct)}% of players`} · <b>+${r.pts} pts</b>${r.wrong?` · ${r.wrong} miss${r.wrong>1?"es":""} (−${r.wrong*PEN})`:""}</p>`:`<h2 class="big">Out of fuel</h2><p class="lead">No valid answer, 0 points.</p>`}
 <div class="bars">${top.map(x=>`<div class="bar ${x.name===r.name?"me":""}"><span>${esc(x.name)}</span><span class="t"><i style="width:${Math.max(2,x.pct/mx*100)}%"></i></span><em>${fmt(x.pct)}%</em></div>`).join("")}</div>
-${pk.length?`<p class="rare">Rare finds: <b>${pk.map(esc).join("</b>, <b>")}</b></p>`:""}</div><div></div>
+${r.tier!==SING?`<p class="rare">The Singularity was <b class="singtxt">${esc(S.sing[S.i])}</b></p>`:""}${pk.length?`<p class="rare">Rare finds: <b>${pk.map(esc).join("</b>, <b>")}</b></p>`:""}</div><div></div>
 <div class="answer"><button class="go wide" id="next">${S.i+1<ROUNDS?"Next question":"See where you ended up"}</button></div></div>`}
-function shareText(){const sc=score();return `Far Out ${S.mode==="daily"?"#"+S.day:"practice"} · ${sc}/${ROUNDS*100}\nReached: ${WAY[wpAt(sc)].n}\n${shareSq(S.res)}`}
+function shareText(){const sc=score();return `Far Out ${S.mode==="daily"?"#"+S.day:"practice"} · ${sc} pts\nReached: ${WAY[wpAt(sc)].n}\n${shareSq(S.res)}`}
 function streak(db){let n=0,d=S.day;if(!db.days[d])d--;while(db.days[d]){n++;d--}return n}
 function end(){const sc=score(),db=store.get(),z=wpAt(sc),w=WAY[z];return `<div class="card mini"><small class="kick">${S.mode==="daily"?`Mission #${S.day} · you reached`:"Practice flight · you reached"}</small>
 <h2 class="big">${esc(w.n)}</h2><p class="lead">${w.k==="earth"?"You never left the launch pad.":esc(w.d)+" from Earth"}</p>
-<div class="score"><b>${sc}</b><span>of ${ROUNDS*100} pts${S.mode==="daily"?` · streak ${streak(db)}`:" · not counted"}</span></div>
+<div class="score"><b>${sc}</b><span>pts${S.mode==="daily"?` · streak ${streak(db)}`:" · not counted"}</span></div>
 <div class="share">${chips(S.res.map(r=>r.tier))}</div>
 <div class="row">${z>0?`<button class="go" id="lookback">Look back to Earth</button>`:""}<button class="go ${z>0?"alt":""}" id="copy">Copy result</button></div>
 <div id="copyOut"></div>
@@ -515,29 +553,29 @@ function back(){const k=S.bk,top=S.bz,w=WAY[k],f=FACT[k],tf=FACT[top],home=k===0
 <div class="row">${home?`<button class="go" id="backDone">Back to results</button>`:`<button class="go" id="backNext">Closer to home</button><button class="go alt" id="backSkip">Skip to Earth</button>`}</div></div>`}
 function lookBack(){S.bz=wpAt(score());S.bk=S.bz;S.view="back";travel(S.bk,true);render()}
 function backStep(to){if(S.view!=="back"||S.bk===0)return;const from=S.bk;S.bk=to;render();travel(to,false,to===0&&from-to>1?3.2:1.8,-1)}
-function stats(){const db=store.get(),v=Object.values(db.days),cnt=[0,0,0,0,0,0];v.forEach(x=>x.tiers.forEach(t=>cnt[t<0?5:t]++));const mx=Math.max(1,...cnt),best=v.reduce((m,x)=>Math.max(m,x.score),0),avg=v.length?Math.round(v.reduce((s,x)=>s+x.score,0)/v.length):0;
+function stats(){const db=store.get(),v=Object.values(db.days),cnt=Array(TIERS.length+1).fill(0);v.forEach(x=>x.tiers.forEach(t=>cnt[t<0?TIERS.length:t]++));const mx=Math.max(1,...cnt),best=v.reduce((m,x)=>Math.max(m,x.score),0),avg=v.length?Math.round(v.reduce((s,x)=>s+x.score,0)/v.length):0;
  return `<div class="card"><h2 style="font-size:36px">Flight log</h2><div class="stats"><div><b>${v.length}</b><span>Missions</span></div><div><b>${streak(db)}</b><span>Day streak</span></div><div><b>${best}</b><span>Best score</span></div><div><b>${avg}</b><span>Average</span></div></div>
 <p class="where">Farthest point reached: <b>${esc(WAY[wpAt(best)].n)}</b></p>
-<h3>Your answers by tier</h3><div class="bars">${[...TIERS.map((t,i)=>[t.n,cnt[i],t.c]),["Missed",cnt[5],"#444"]].map(([n,k,col])=>`<div class="bar"><span>${n}</span><span class="t"><i style="width:${k/mx*100}%;background:${col}"></i></span><em>${k}</em></div>`).join("")}</div>
+<h3>Your answers by tier</h3><div class="bars">${[...TIERS.map((t,i)=>[t.n,cnt[i],t.c]),["Missed",cnt[TIERS.length],"#444"]].map(([n,k,col])=>`<div class="bar"><span>${n}</span><span class="t"><i style="width:${k/mx*100}%;background:${col}"></i></span><em>${k}</em></div>`).join("")}</div>
 <p class="note">${db.sugg.length} answer${db.sugg.length===1?"":"s"} suggested${db.sugg.length?": "+db.sugg.slice(-8).map(s=>esc(s.a)).join(", "):""}. In the full game they go to a review queue.</p></div>`}
 
-function begin(mode){S=fresh();S.mode=mode;S.qs=pick(mode==="daily"?rng(S.day*7919):rng(Date.now()%1e9));S.view="play";travel(0,true);startQ()}
-function startQ(){S.left=SECS+3;S.phase="pre";S.wrong=0;S.near=null;S.fb="";render();tick()}
+function begin(mode){S=fresh();S.mode=mode;S.seed=Date.now()%1e9;S.qs=pick(mode==="daily"?rng(S.day*7919):rng(Date.now()%1e9));S.view="play";travel(0,true);startQ()}
+function startQ(){S.sing=S.sing||[];S.sing[S.i]=singOf(Q[S.qs[S.i]],(S.mode==="daily"?S.day*977:S.seed||1)+S.qs[S.i]*131);S.left=SECS+3;S.phase="pre";S.wrong=0;S.near=null;S.fb="";render();tick()}
 function tick(){clearInterval(timer);let lt=performance.now();timer=setInterval(()=>{const now=performance.now();S.left-=(now-lt)/1000;lt=now;
  if(S.phase==="pre"){const ck=$("clock");if(S.left<=SECS){S.phase="play";render()}else if(ck)ck.textContent=Math.max(1,Math.ceil(S.left-SECS));return}
  if(S.phase!=="play"){clearInterval(timer);return}
  const ck=$("clock");if(ck){ck.textContent=Math.max(0,Math.ceil(S.left));ck.classList.toggle("low",S.left/SECS<.3)}
  if(S.left<=0)finish(null)},100)}
-function finish(hit){clearInterval(timer);const t=hit?TIERS.indexOf(tierOf(hit.pct)):-1;S.res[S.i]={name:hit?hit.name:"",typed:hit?S.last:"",pct:hit?hit.pct:0,tier:t,wrong:S.wrong,pts:hit?Math.max(0,TIERS[t].p-S.wrong*PEN):0};S.near=null;S.phase="out";const st=$("stage"),inp=$("ans");if(inp)inp.disabled=true;st.classList.add("leaving");setTimeout(()=>{st.classList.remove("leaving");fly()},RM?0:320)}
+function finish(hit){clearInterval(timer);const t=hit?(hit.name===S.sing[S.i]?SING:TIERS.indexOf(tierOf(hit.pct))):-1;S.res[S.i]={name:hit?hit.name:"",typed:hit?S.last:"",pct:hit?hit.pct:0,tier:t,wrong:S.wrong,pts:hit?Math.max(0,TIERS[t].p-S.wrong*PEN):0};S.near=null;S.phase="out";const st=$("stage"),inp=$("ans");if(inp)inp.disabled=true;st.classList.add("leaving");setTimeout(()=>{st.classList.remove("leaving");fly()},RM?0:320)}
 function next(){if(performance.now()-revealAt<350)return;S.i++;if(S.i<ROUNDS){startQ();return}S.view="end";S.phase="";if(S.mode==="daily"){const db=store.get();db.days[S.day]={score:score(),tiers:S.res.map(r=>r.tier)};store.set(db)}render()}
 // Flight phase: its own beat after the result. One focal point at a time.
 let FL=null;
 const RKT=`<svg viewBox="0 0 10 5" aria-hidden="true"><path fill="#1a1233" d="M1 0h5v1h2v1h2v1h-2v1h-2v1h-5z"/><path fill="#ece8f6" d="M2 1h4v1h2v1h-2v1h-4z"/><path fill="#3aa8e0" d="M5 2h1v1h-1z"/><path fill="#e0485f" d="M1 1h1v3h-1zM8 2h1v1h-1z"/></svg>`;
-function flight(){const r=S.res[S.i],t=r.tier>=0?TIERS[r.tier]:null;
- return `<div class="game">${topbar(score()-r.pts)}<div class="banner" id="banner" aria-live="polite">${t?`<span class="badge" style="background:${t.c}">${t.n}</span><h2>${esc(r.name)}</h2><b class="pts" style="color:${t.c}">+${r.pts}</b>`:`<h2>Out of fuel</h2><b class="pts">+0</b>`}</div><div></div>
+function flight(){const r=S.res[S.i],t=r.tier>=0?TIERS[r.tier]:null,sg=r.tier===SING;
+ return `<div class="game">${topbar(score()-r.pts)}<div class="banner ${sg?"sing":""}" id="banner" aria-live="polite">${t?`<span class="badge ${sg?"sing":""}" style="background:${t.c}">${t.n}</span><h2>${esc(r.name)}</h2>${sg?`<small>You found the one hidden answer</small>`:""}<b class="pts" style="color:${sg?"#fff":t.c}">+${r.pts}</b>`:`<h2>Out of fuel</h2><b class="pts">+0</b>`}</div><div></div>
 <div class="answer"><p class="hint">Tap anywhere to skip</p></div></div>`}
-function fly(){const r=S.res[S.i],to=score(),from=to-r.pts,a=wpAt(from),z=wpAt(to),jump=z!==a,dur=RM?.5:(jump?Math.min(4.2,2.6+(z-a-1)*.5):1.7);
- S.phase="flight";render();travel(z,false,dur);
+function fly(){const r=S.res[S.i],to=score(),from=to-r.pts,a=wpAt(from),z=wpAt(to),jump=z!==a,fx=r.tier,dur=RM?.5:fx===SING?(jump?6:3.4):(jump?Math.min(4.2,2.6+(z-a-1)*.5):1.7)+Math.max(0,fx)*.3;
+ S.phase="flight";render();travel(z,false,dur);scene.fx=fx;
  const t0=performance.now();let done=false;
  FL={skip(){if(done)return;scene.p=Math.max(scene.p,.999);}};
  const step=now=>{if(S.phase!=="flight")return;const k=Math.min(1,(now-t0)/1000/dur),e=1-(1-Math.min(1,k/.7))**3,pt=$("pts");if(pt)pt.textContent=Math.round(from+(to-from)*e);

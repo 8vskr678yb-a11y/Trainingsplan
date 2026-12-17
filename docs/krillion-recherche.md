@@ -151,7 +151,14 @@ Spielbarer Prototyp in [`farout/index.html`](../farout/index.html), eine eigenst
   3. Ankunft groß: „Arrived at Jupiter“ mit Entfernung.
   4. Danach das Ergebnis mit den häufigsten Antworten und seltenen Funden, dann „Next question“. Tippen, Leertaste oder Enter überspringt den Flug.
 - **Rückblick („Look back to Earth“)** am Ende, angelehnt an Krillions „Resurface“: Die Rakete dreht um und fliegt Station für Station nach Hause. Zu jeder Station gibt es die Größe, die Entfernung in Zehnerpotenzen und den Murmel-Maßstab („Wäre die Erde eine 1-cm-Murmel, wäre Andromeda 18,6 Milliarden km entfernt“). Dazu kommen ein Fakt und eine logarithmische Distanzleiste, auf der jeder Schritt 10× weiter bedeutet. Zum Schluss kommt eine Zusammenfassung der ganzen Reise.
-- **Stufen** (Anteil der Spieler mit derselben Antwort): Orbit ≥ 6 % = 10 · Planetary ≥ 1,5 % = 30 · Interstellar ≥ 0,5 % = 60 · Galactic ≥ 0,15 % = 85 · Singularity < 0,15 % = 100.
+- **Stufen** (Anteil der Spieler mit derselben Antwort): Orbit ≥ 6 % = 10 · Planetary ≥ 1,5 % = 30 · Interstellar ≥ 0,5 % = 60 · Galactic ≥ 0,15 % = 85 · Intergalactic < 0,15 % = 100.
+- **Singularity (200 Punkte):** das Gegenstück zu „One in a Krillion“. Pro Frage und Tag ist genau eine Antwort versteckt, ausgelost unter den seltensten Einträgen der Liste. Wer sie nicht findet, sieht sie nach der Runde („The Singularity was …“). Im Teilen-Text steht dafür ein weißes Quadrat.
+- **Flug je nach Stufe:** Je besser die Stufe, desto eindrucksvoller der Flug.
+  - Orbit und Planetary: normaler Warp.
+  - Interstellar: Streifen in der Stufenfarbe und eine Funkenspur hinter der Rakete.
+  - Galactic: dazu dickere Streifen, Kamerawackeln und ein farbiges Leuchten am Rand.
+  - Intergalactic: dazu Regenbogen-Hyperraum, Lichtblitz, Schockwellen-Ringe und ein Funkenkranz bei der Ankunft.
+  - Singularity: Vor der Rakete öffnet sich ein Schwarzes Loch, zieht die Sterne spiralförmig an und verschluckt die Rakete. Nach einem weißen Blitz wird sie in den Hyperraum geschleudert. Erst dann erscheint die Einblendung, und bei der Ankunft gibt es einen großen Funkenkranz.
 - **Antwortpools:** Jede Antwort hat einen ausdrücklichen Anteil, und pro Frage summieren sich die Anteile auf rund 99 %. Häufige Antworten wurden angehoben (Soccer 33 %, Guitar 27 %, Eagle 17 %). Alltägliche Antworten liegen bei mindestens 1 %, der seltene Rest bei 0,05–0,15 %. So landen Durchschnittsantworten wie Duck oder Swan bei 30 statt 100 Punkten.
 - Strenger Abgleich mit „Did you mean …?“, −5 Punkte pro Fehlversuch, Plural-Erkennung („dolphins“ → Dolphin).
 - Teilbare Ergebniskarte, Streak, Flight Log, Übungsflüge, „Missing? Suggest it“.
